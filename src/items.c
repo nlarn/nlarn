@@ -411,26 +411,19 @@ item *item_copy(item *original)
     item *nitem = g_malloc0(sizeof(item));
     memcpy(nitem, original, sizeof(item));
 
-    /* copy effects */
     nitem->effects = NULL;
+    nitem->content = NULL;
+    nitem->oid = game_item_register(nlarn, nitem);
 
     if (original->effects != NULL)
     {
         for (guint idx = 0; idx < original->effects->len; idx++)
         {
-            effect *e = g_ptr_array_index(original->effects, idx);
-            effect *ne = effect_copy(e);
-
-            ne->item = nitem;
-            item_effect_add(nitem, ne);
+            gpointer oid = g_ptr_array_index(original->effects, idx);
+            effect *e = game_effect_get(nlarn, oid);
+            item_effect_add(nitem, effect_copy(e));
         }
     }
-
-    /* reset inventory */
-    nitem->content = NULL;
-
-    /* register copy with game */
-    nitem->oid = game_item_register(nlarn, nitem);
 
     return nitem;
 }
