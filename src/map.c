@@ -36,14 +36,16 @@ static int map_fill_with_stationary_objects(map *maze);
 static void map_fill_with_objects(map *m);
 static void map_fill_with_traps(map *m);
 
-static void map_tile_from_char(map *m, position pos, int* num_specials, char c);
-static bool map_load_from_file(map *m, const char *mazefile, guint which);
+static void map_tile_from_char(map *m, position pos, int *num_specials, position *special, char c);
+static bool map_load_from_file(map *m, const char *mazefile, guint which, position *special);
 static void map_make_maze(map *m, int treasure_room);
 static void map_make_maze_eat(map *m, int x, int y);
 static void map_make_river(map *m, map_tile_t rivertype);
 static void map_make_lake(map *m, map_tile_t laketype);
 static void map_make_treasure_room(map *m, rectangle **rooms);
 static int map_validate(map *m);
+static void map_clear(map *m);
+static void place_special_item(map *m, position npos);
 
 const map_tile_data map_tiles[LT_MAX] =
 {
@@ -106,6 +108,7 @@ static bool is_volcano_map(int nlevel)
 map *map_new(int num, const char *mazefile)
 {
     bool map_loaded = false;
+    position special = pos_invalid;
 
     map *nmap = nlarn->maps[num] = g_malloc0(sizeof(map));
     nmap->nlevel = num;
@@ -116,18 +119,23 @@ map *map_new(int num, const char *mazefile)
             || is_volcano_bottom(num) /* volcano level 3 */
             || (num > 1 && chance(25)))
     {
-        /* read maze from data file */
-        map_loaded = map_load_from_file(nmap, mazefile, (num == 0) ? 0 : -1);
+        map_loaded = map_load_from_file(nmap, mazefile, (num == 0) ? 0 : -1,
+                                        &special);
+        if (map_loaded && num > 0)
+            map_loaded = map_fill_with_stationary_objects(nmap);
 
-        /* add stationary objects (not to the town) */
-        if (num > 0)
+        if (!map_loaded)
         {
-            if (!map_fill_with_stationary_objects(nmap))
+            if (is_town(num))
             {
-                /* adding stationary objects failed; generate a new map */
-                map_destroy(nmap);
-                return NULL;
+                display_shutdown();
+                g_printerr("%s\n", _("The town maze is missing or corrupted."));
+                exit(EXIT_FAILURE);
             }
+
+            /* Discard a failed candidate without touching spheres. */
+            map_clear(nmap);
+            special = pos_invalid;
         }
     }
 
@@ -147,6 +155,16 @@ map *map_new(int num, const char *mazefile)
             keep_maze = map_validate(nmap);
         }
         while (!keep_maze);
+    }
+
+    if (is_caverns_bottom(num) || is_volcano_bottom(num))
+    {
+        if (!pos_valid(special) || !map_pos_validate(nmap, special, LE_MONSTER, false))
+            special = map_find_space(nmap, LE_MONSTER, false);
+        if (!pos_valid(special))
+            special = map_find_space(nmap, LE_GROUND, false);
+        if (pos_valid(special))
+            place_special_item(nmap, special);
     }
 
     if (num != 0)
@@ -346,7 +364,13 @@ void map_destroy(map *m)
             sphere_destroy(s, nlarn);
     }
 
-    /* destroy items and monsters */
+    map_clear(m);
+    g_free(m);
+}
+
+static void map_clear(map *m)
+{
+    /* The candidate is still installed while its monsters are unregistered. */
     for (int y = 0; y < MAP_MAX_Y; y++)
         for (int x = 0; x < MAP_MAX_X; x++)
         {
@@ -363,7 +387,7 @@ void map_destroy(map *m)
                 inv_destroy(m->grid[y][x].ilist, true);
         }
 
-    g_free(m);
+    memset(m->grid, 0, sizeof(m->grid));
 }
 
 /* return coordinates of a free space */
@@ -1493,26 +1517,11 @@ static void map_make_maze(map *m, int treasure_room)
     Z(pos) = m->nlevel;
 
 generate:
-    /* reset map by filling it with walls */
+    map_clear(m);
+
     for (Y(pos) = 0; Y(pos) < MAP_MAX_Y; Y(pos)++)
         for (X(pos) = 0; X(pos) < MAP_MAX_X; X(pos)++)
-        {
-            monster *mon;
-
             map_tiletype_set(m, pos, LT_WALL);
-            map_sobject_set(m, pos, LS_NONE);
-
-            if ((mon = map_get_monster_at(m, pos)))
-            {
-                monster_destroy(mon);
-            }
-
-            if (map_tile_at(m, pos)->ilist != NULL)
-            {
-                inv_destroy(map_tile_at(m, pos)->ilist, true);
-                map_tile_at(m, pos)->ilist = NULL;
-            }
-        }
 
     /* Maybe add a river or lake. */
     const map_tile_t rivertype = (is_volcano_map(m->nlevel) ? LT_LAVA : LT_DEEPWATER);
@@ -1593,15 +1602,9 @@ generate:
     /* mark the end of the rooms array */
     rooms[nrooms] = NULL;
 
-    /* add stationary objects */
-    if (!map_fill_with_stationary_objects(m))
-    {
-        /* adding stationary objects failed; generate a new map */
-        goto generate;
-    }
+    bool placed = map_fill_with_stationary_objects(m);
 
-    /* add treasure room if requested */
-    if (treasure_room)
+    if (placed && treasure_room)
         map_make_treasure_room(m, rooms);
 
     /* clean up */
@@ -1609,6 +1612,8 @@ generate:
         g_free(rooms[room]);
 
     g_free(rooms);
+    if (!placed)
+        goto generate;
 }
 
 /* function to eat away a filled in maze */
@@ -1808,7 +1813,7 @@ static void place_special_item(map *m, position npos)
     }
 }
 
-static void map_tile_from_char(map *m, position pos, int* num_specials, char c)
+static void map_tile_from_char(map *m, position pos, int *num_specials, position *special, char c)
 {
     map_tile *tile = map_tile_at(m, pos);
 
@@ -1892,7 +1897,7 @@ static void map_tile_from_char(map *m, position pos, int* num_specials, char c)
 
     case '!': /* potion of cure dianthroritis, eye of larn */
         if ((*num_specials)-- == 0)
-            place_special_item(m, pos);
+            *special = pos;
         break;
 
     case 'm': /* random monster */
@@ -1928,7 +1933,7 @@ static void map_tile_from_char(map *m, position pos, int* num_specials, char c)
  *      !   potion of cure dianthroritis, or the amulet of larn, as appropriate
  *      o   random object
  */
-static bool map_load_from_file(map *m, const char *mazefile, guint which)
+static bool map_load_from_file(map *m, const char *mazefile, guint which, position *special)
 {
     position pos;       /* current position on map */
     int map_num = 0;    /* number of selected map */
@@ -1974,6 +1979,15 @@ static bool map_load_from_file(map *m, const char *mazefile, guint which)
         return false;
     }
 
+    for (guint y = 0; y < MAP_MAX_Y; y++)
+    {
+        if (strlen(lines[start_line + y]) < MAP_MAX_X)
+        {
+            g_strfreev(lines);
+            return false;
+        }
+    }
+
     // Sometimes flip the maps. (Never the town)
     bool flip_vertical   = (map_num > 0 && chance(50));
     bool flip_horizontal = (map_num > 0 && chance(50));
@@ -1986,15 +2000,6 @@ static bool map_load_from_file(map *m, const char *mazefile, guint which)
     {
         gchar *line = lines[start_line + Y(pos)];
 
-        /* validate line width */
-        if (strlen(line) < MAP_MAX_X)
-        {
-            g_strfreev(lines);
-            nlarn = game_destroy(nlarn);
-            display_show_message(_("Error"), _("Maze file is corrupted. Please reinstall the game."), 0);
-            exit(EXIT_FAILURE);
-        }
-
         for (X(pos) = 0; X(pos) < MAP_MAX_X; X(pos)++)
         {
             position map_pos = pos;
@@ -2003,28 +2008,15 @@ static bool map_load_from_file(map *m, const char *mazefile, guint which)
             if (flip_horizontal)
                 Y(map_pos) = MAP_MAX_Y - Y(pos) - 1;
 
-            map_tile_from_char(m, map_pos, &spec_count, line[X(pos)]);
+            map_tile_from_char(m, map_pos, &spec_count, special, line[X(pos)]);
         }
     }
 
     g_strfreev(lines);
 
-    /* if the amulet of larn/pcd has not been placed yet, place it randomly */
-    if (spec_count >= 0)
-    {
-        position spos = map_find_space(m, LE_ITEM, false);
-
-        /* The special item is required to win the game: settle for any
-           passable tile if all free ones are taken. */
-        if (!pos_valid(spos))
-            spos = map_find_space(m, LE_GROUND, false);
-
-        /* a map without a single passable tile can not be used */
-        if (!pos_valid(spos))
-            return false;
-
-        place_special_item(m, spos);
-    }
+    /* Fall back to generation for a map without any passable tile. */
+    if (!pos_valid(map_find_space(m, LE_GROUND, false)))
+        return false;
 
     return true;
 }
@@ -2164,6 +2156,14 @@ static int map_validate(map *m)
     default:
         pos = map_find_sobject(m, LS_STAIRSDOWN);
         break;
+    }
+
+    if (!pos_valid(pos))
+        pos = map_find_sobject(m, LS_STAIRSUP);
+    if (!pos_valid(pos))
+    {
+        area_destroy(obsmap);
+        return false;
     }
 
     /* flood fill the maze starting at the entrance */

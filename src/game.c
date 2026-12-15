@@ -595,15 +595,7 @@ static void game_new()
 
     /* generate levels */
     for (size_t idx = 0; idx < MAP_MAX; idx++)
-    {
-        /* if map_new fails, it returns NULL.
-           loop while no map has been generated */
-        do
-        {
-            nlarn->maps[idx] = map_new(idx, nlarn_mazefile);
-        }
-        while (nlarn->maps[idx] == NULL);
-    }
+        map_new(idx, nlarn_mazefile);
 
     /* game time handling */
     nlarn->gtime = 1;
