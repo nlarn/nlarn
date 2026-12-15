@@ -375,8 +375,6 @@ book_obfuscation[SP_MAX] =
 };
 
 /* the last cast spell */
-static spell *last_spell = NULL;
-
 /* local functions */
 static int spell_cast(player *p, spell *s);
 static void spell_print_success_message(spell *s, monster *m);
@@ -530,13 +528,13 @@ int spell_cast_new(struct player *p, spell_t type, int (*filter)(spell *))
     }
 
     /* show spell selection dialogue */
-    last_spell = display_spell_select(_("Select a spell to cast"), p, type, filter);
+    p->last_spell = display_spell_select(_("Select a spell to cast"), p, type, filter);
 
     /* player aborted spell selection by pressing ESC */
-    if (!last_spell)
+    if (!p->last_spell)
         return 0;
 
-    return spell_cast(p, last_spell);
+    return spell_cast(p, p->last_spell);
 }
 
 int spell_cast_previous(struct player *p)
@@ -549,12 +547,12 @@ int spell_cast_previous(struct player *p)
     }
 
     /* not cast any spell before */
-    if (!last_spell)
+    if (!p->last_spell)
     {
         return spell_cast_new(p, SC_MAX, NULL);
     }
 
-    return spell_cast(p, last_spell);
+    return spell_cast(p, p->last_spell);
 }
 
 int spell_learn(player *p, spell_id spell_type)
@@ -1682,6 +1680,9 @@ static bool spell_permanence(spell *s __attribute__((unused)), struct player *p)
     {
         log_add_entry(nlarn->log, _("You have forgotten how to cast %s."),
                       spell_name(bound));
+
+        if (p->last_spell == bound)
+            p->last_spell = NULL;
 
         g_ptr_array_remove(p->known_spells, bound);
     }

@@ -131,6 +131,7 @@ typedef struct player
 
     /* other stuff */
     GPtrArray *known_spells;
+    spell *last_spell; /* borrowed from known_spells for this session */
     inventory *inventory;
     GPtrArray *effects; /* temporary effects from potions, spells, ... */
 
