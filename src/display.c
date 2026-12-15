@@ -633,7 +633,7 @@ void display_paint_screen(player *p)
             i++, y++)
     {
         /* default colour for the line */
-        attr_t def_attrs = (i == 0 && ttime[i] > game_turn(nlarn) - 5)
+        attr_t def_attrs = (i == 0 && game_turn(nlarn) - ttime[i] < 5)
             ? COLOR_PAIR(WHITE)
             : COLOR_PAIR(OSLO_GREY);
 
