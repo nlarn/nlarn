@@ -1289,7 +1289,7 @@ static bool spell_scare_monsters(spell *s, struct player *p)
         {
             X(pos) = x;
 
-            if (!pos_valid(pos))
+            if (!pos_valid(pos) || !area_pos_get(a, pos))
             {
                 /* possibly reached the level boundary */
                 continue;
@@ -1298,7 +1298,7 @@ static bool spell_scare_monsters(spell *s, struct player *p)
             monster *m = map_get_monster_at(cmap, pos);
 
             /* no monster at position? */
-            if (m == NULL) continue;
+            if (m == NULL || !map_pos_is_visible(cmap, p->pos, pos)) continue;
 
             /* there is a monster, check if it is affected */
             if (player_get_int(p) > (int)monster_int(m))
@@ -1439,29 +1439,31 @@ static bool spell_drain_life(spell *s __attribute__((unused)), struct player *p)
         {
             X(pos) = x;
 
-            if (!pos_valid(pos))
+            if (!pos_valid(pos) || !area_pos_get(a, pos))
             {
                 continue;
             }
 
             monster *m = map_get_monster_at(cmap, pos);
 
-            if (m == NULL) continue;
+            if (m == NULL || !map_pos_is_visible(cmap, p->pos, pos)) continue;
 
             if (p->godly_goodwill < 50)
             {
                 /* Goodwill < 50: monsters GAIN HP */
                 monster_hp_inc(m, total_damage);
-                log_add_entry(nlarn->log, _("%s gains health from your sacrifice!"),
-                              monster_get_name_art(m, ART_DEF, GC_NOM, true));
+                if (monster_in_sight(m))
+                    log_add_entry(nlarn->log, _("%s gains health from your sacrifice!"),
+                                  monster_get_name_art(m, ART_DEF, GC_NOM, true));
             }
             else
             {
                 /* Normal: deal damage */
-                monster_damage_take(m, damage_new(DAM_MAGICAL, ATT_MAGIC, total_damage,
+                m = monster_damage_take(m, damage_new(DAM_MAGICAL, ATT_MAGIC, total_damage,
                                         DAMO_PLAYER, p));
-                log_add_entry(nlarn->log, _("%s is drained by your sacrifice!"),
-                              monster_get_name_art(m, ART_DEF, GC_NOM, true));
+                if (m && monster_in_sight(m))
+                    log_add_entry(nlarn->log, _("%s is drained by your sacrifice!"),
+                                  monster_get_name_art(m, ART_DEF, GC_NOM, true));
             }
             count++;
         }
