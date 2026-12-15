@@ -6,10 +6,10 @@
   /|\    /|\          /|\
  1 2 3  b j n        B J N
 
-You can also use the number pad with num lock off.
-Running means moving into one direction until interrupted. `KEY`g`end` or `KEY`/`end`, followed by a direction key, will similarly make your run.
+You can also use the cursor keys or the number pad (regardless of Num Lock).
+Running means moving in one direction until interrupted. `KEY`g`end` or `KEY`/`end`, followed by a direction key, will similarly make you run; followed by `KEY`5`end`, it rests like `KEY`w`end`.
 
-You can also play with the mouse: click a spot on the map to travel there, click a monster to fire your wielded ranged weapon at it, or, if you wield no ranged weapon, to walk towards it for a melee attack. Right-click yourself to cast a spell that affects you.
+You can also play with the mouse: left-click a spot on the map to travel there, or left-click a visible monster to fire your wielded ranged weapon at it (or, if you wield no ranged weapon, to attack or step towards it for melee). Right-click any tile on the map (including yourself) to open a context menu with the actions available for that location, such as travelling, attacking, firing or throwing items, casting spells, using stairs, entering buildings, interacting with altars, fountains or thrones, and resting.
 
 
 `TITLE`Auto-travel`end`
@@ -17,7 +17,7 @@ You can also play with the mouse: click a spot on the map to travel there, click
 `KEY`v`end`   voyage (travel) to a location on the level
 `KEY`V`end`   continue travelling
 
-You can select the travel target by moving the cursor or by typing the desired feature's symbol (e.g. `KEY`_`end` for an altar). Subsequent key presses will move the cursor around if there are more than one of the desired features on the level. You can return the cursor to your character by pressing `KEY`@`end`. When finished, press ENTER to start the journey. When a foe comes into sight, travelling will be aborted automatically and can be continued with `KEY`V`end` when the enemy gets out of sight. Whenever a targeting cursor is shown — for travelling as well as for aiming spells and ranged attacks — you can click a map cell with the mouse to move the cursor there, and click it again to confirm.
+You can select the travel target by moving the cursor or by typing the desired feature's symbol (e.g. `KEY`_`end` for an altar). Subsequent key presses will move the cursor around if there is more than one matching feature on the level. You can return the cursor to your character by pressing `KEY`@`end`. When finished, press `KEY`ENTER`end` to start the journey. When a foe comes into sight, travelling will be aborted automatically and can be continued with `KEY`V`end` when the enemy gets out of sight. Whenever a targeting cursor is shown — for travelling as well as for looking around, aiming spells and ranged attacks — pressing `KEY`SPACE`end` cycles through visible monsters, and you can click a map cell with the mouse to move the cursor there and click it again to confirm.
 
 
 `TITLE`Other actions`end`
@@ -27,20 +27,20 @@ You can select the travel target by moving the cursor or by typing the desired f
 `KEY`c`end`   cast a spell
 `KEY`C`end`   close a door
 `KEY`d`end`   drop an item
-`KEY`D`end`   disarm a trap
+`KEY`D`end`   disarm a trap on the floor or on a container
 `KEY`f`end`   fire a ranged weapon
 `KEY`F`end`   wash yourself at a fountain
-`KEY`g`end`   move until something interesting is found
+`KEY`g`end`   run in a direction until something interesting is found (alt: `KEY`/`end`)
 `KEY`i`end`   open the inventory window
-`KEY`o`end`   open a door or a chest
+`KEY`o`end`   open a door or a container
 `KEY`p`end`   pray at an altar
 `KEY`P`end`   display tax status
 `KEY`q`end`   drink a potion or from a fountain
 `KEY`r`end`   read a book or a scroll
 `KEY`R`end`   remove gems from a throne
-`KEY`s`end`   search for traps
+`KEY`s`end`   search for traps (on the floor and on containers)
 `KEY`S`end`   sit on a throne
-`KEY`t`end`   throw an item
+`KEY`t`end`   throw a potion or a suitable weapon
 `KEY`T`end`   take off a worn/wielded item
 `KEY`w`end`   wait/rest up to one mobul or until healed
 `KEY`W`end`   wear/wield an item
@@ -59,20 +59,22 @@ You can select the travel target by moving the cursor or by typing the desired f
 
 `TITLE`Control Keys`end`
 
-`KEY`TAB`end`     show worn equipment
-`KEY`CTRL+A`end`  configure auto-pickup settings
-`KEY`CTRL+D`end`  list discovered landmarks
-`KEY`CTRL+D`end`  page down in the inventory, spell list and messages
-`KEY`CTRL+L`end`  redraw the screen
-`KEY`CTRL+P`end`  configure presets for new games
-`KEY`CTRL+Q`end`  quit the game
-`KEY`CTRL+R`end`  recall message history
-`KEY`CTRL+S`end`  save and exit the game
-`KEY`CTRL+U`end`  page up in the inventory, spell list and messages
-`KEY`CTRL+V`end`  print the game's version
+`KEY`TAB`end`        show worn equipment
+`KEY`ALT+ENTER`end`  toggle fullscreen mode (graphical version only)
+`KEY`CTRL+A`end`     configure auto-pickup settings
+`KEY`CTRL+D`end`     list discovered landmarks (on the map)
+`KEY`CTRL+D`end`     page down in inventory, spell list and messages
+`KEY`CTRL+L`end`     redraw the screen
+`KEY`CTRL+P`end`     configure presets for new games
+`KEY`CTRL+Q`end`     quit the game
+`KEY`CTRL+R`end`     recall message history
+`KEY`CTRL+S`end`     save and exit the game
+`KEY`CTRL+U`end`     page up in inventory, spell list and messages
+`KEY`CTRL+V`end`     print the game's version
 
 
 `TITLE`Game Time`end`
+
 The game time is counted in `EMPH`turns`end`. Usually, moving a single step consumes one turn, but may, depending on your speed, take less or more time. All other creatures in the caverns also vary largely in their rapidness. There is rumor about magical items that may affect the speed of an animate being.
 
 More complex actions, such as using an item, consume multiple turns. Whenever you are concerned with something for a while and your health is endangered, you are offered to abort your current deed. Unfortunately, all turns spent so far are lost.
@@ -82,37 +84,39 @@ The larnian unit of time is the `EMPH`mobul`end`. It consists of one hundred tur
 
 `TITLE`The Inventory`end`
 
-When browsing through the inventory, valid actions for the selected item are shown at the bottom of the window. The key used to invoke the action is displayed in braces. To jump to the first item of a type, press the glyph of that item type. For example, pressing `KEY`!`end` selects the first potion in the inventory.
+When browsing through the inventory, valid actions for the selected item are shown at the bottom of the window. The key used to invoke an action is displayed in parentheses; you can also click an action with the mouse or press `KEY`?`end` for descriptions of the available actions. To jump to the first item of a type, press the glyph of that item type. For example, pressing `KEY`!`end` selects the first potion in the inventory.
+
 
 `TITLE`Dialog Windows`end`
 
-Close a dialog window with `KEY`enter`end`/`KEY`space`end` to select an option or press `KEY`ESC`end` to close the window without making a choice.
-You can move dialogues with Ctrl and the cursor keys, or by dragging their title bar with the mouse.
-Scrollable windows can be scrolled with the mouse wheel or by clicking their `KEY`^`end` and `KEY`v`end` arrows; holding the button keeps scrolling.
+Close a dialog window with `KEY`ENTER`end`/`KEY`SPACE`end` to select an option, or press `KEY`ESC`end` (or click the `KEY`■`end` button in the top-right corner) to close the window without making a choice.
+You can move dialogs with Ctrl and the cursor keys, or by dragging their title bar with the mouse.
+Scrollable windows can be scrolled with the mouse wheel, by clicking their `KEY`▲`end` and `KEY`▼`end` arrows (holding the button keeps scrolling), or by clicking the scrollbar track above or below the thumb to page up or down.
+In quantity prompts, you can also adjust the value with the mouse wheel, press `KEY`y`end`, `KEY`d`end`, `KEY`g`end` or `KEY`p`end` to confirm the full amount, or press `KEY`n`end` to cancel.
 
 
 `TITLE`Spell Casting`end`
 
-When opening the spell casting window by pressing (`KEY`c`end`) you'll get a list of spells known by your character.
+When opening the spell casting window by pressing `KEY`c`end`, you'll get a list of spells known by your character.
 
-`EMPH`The first column`end` shows the mnemonic of the selected spell, which can be used to jump to a spell by typing the letters.
+`EMPH`The first column`end` shows the mnemonic of each spell, which can be used to jump to a spell by typing its letters (`KEY`BACKSPACE`end` deletes mistyped letters).
 `EMPH`The second column`end` shows the spell's name.
 `EMPH`The third column`end` shows the level of the spell, which is used to determine the MP usage of that spell.
-`EMPH`The forth column`end` shows the character's knowledge level of that spell. The higher the knowledge level is, the more powerful is the effect of the spell.
+`EMPH`The fourth column`end` shows the character's knowledge level of that spell. The higher the knowledge level, the more powerful the effect of the spell.
 
 
 `TITLE`Wizard Mode Actions`end`
 
-Wizard mode is used to debug the game; therefore it is impossible to die in wizard mode. You will gain insight into otherwise hidden details of the game. Once you enter wizard mode, there is no way back; any progress made during wizard mode will not make it to the high score list.
+Wizard mode is used to debug the game; when taking lethal damage in wizard mode, you will be asked whether you really want to die. You will gain insight into otherwise hidden details of the game. Once you enter wizard mode, there is no way back; any progress made during wizard mode will not make it to the high score list.
 When starting the game with the wizard mode command line option (`KEY`-w`end`), every item in the game will be available in the store.
 
 `KEY`CTRL+W`end`  activate wizard mode
-`KEY`+`end`       teleport down one level
-`KEY`-`end`       teleport up one level
+`KEY`+`end`       teleport up one level
+`KEY`-`end`       teleport down one level
 `KEY`CTRL+T`end`  teleport within a level
 `KEY`CTRL+G`end`  create a monster of your choice
 `KEY`CTRL+X`end`  raise experience level
 `KEY`*`end`       add 1000 gp to bank account
-`KEY`&`end`       heal yourself
+`KEY`&`end`       restore full HP/MP and cure major afflictions
 `KEY`CTRL+F`end`  toggle the full visibility of the entire map
 `KEY`CTRL+C`end`  combat simulation

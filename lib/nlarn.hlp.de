@@ -6,10 +6,10 @@
   /|\    /|\          /|\
  1 2 3  b j n        B J N
 
-Du kannst auch den Ziffernblock mit ausgeschaltetem Num-Lock verwenden.
-Rennen bedeutet, sich in eine Richtung zu bewegen, bis etwas dazwischenkommt. `KEY`g`end` oder `KEY`/`end`, gefolgt von einer Richtungstaste, lässt dich ebenfalls rennen.
+Du kannst auch die Pfeiltasten oder den Ziffernblock verwenden (unabhängig von Num-Lock).
+Rennen bedeutet, sich in eine Richtung zu bewegen, bis etwas dazwischenkommt. `KEY`g`end` oder `KEY`/`end`, gefolgt von einer Richtungstaste, lässt dich ebenfalls rennen; gefolgt von `KEY`5`end`, rastet dein Charakter wie mit `KEY`w`end`.
 
-Du kannst auch mit der Maus spielen: Klicke auf eine Stelle der Karte, um dorthin zu reisen, klicke auf ein Monster, um deine geführte Fernkampfwaffe darauf abzufeuern, oder, wenn du keine Fernkampfwaffe führst, um für einen Nahkampfangriff darauf zuzugehen. Rechtsklicke auf dich selbst, um einen Zauber zu wirken, der auf dich wirkt.
+Du kannst auch mit der Maus spielen: Linksklicke auf eine Stelle der Karte, um dorthin zu reisen, oder linksklicke auf ein sichtbares Monster, um deine geführte Fernkampfwaffe darauf abzufeuern (oder, wenn du keine Fernkampfwaffe führst, um es im Nahkampf anzugreifen oder einen Schritt darauf zuzugehen). Rechtsklicke auf ein beliebiges Kartenfeld (auch auf dich selbst), um ein Kontextmenü mit den dort verfügbaren Aktionen zu öffnen, etwa Reisen, Angreifen, Schießen oder Werfen von Gegenständen, Zaubern, Treppen nutzen, Gebäude betreten, mit Altären, Brunnen oder Thronen interagieren und Rasten.
 
 
 `TITLE`Automatisches Reisen`end`
@@ -17,7 +17,7 @@ Du kannst auch mit der Maus spielen: Klicke auf eine Stelle der Karte, um dorthi
 `KEY`v`end`   zu einem Ort auf der Ebene reisen
 `KEY`V`end`   Reise fortsetzen
 
-Du wählst das Reiseziel, indem du den Cursor bewegst oder das Symbol des gewünschten Merkmals eintippst (z.B. `KEY`_`end` für einen Altar). Weitere Tastendrücke bewegen den Cursor weiter, falls es mehrere Merkmale dieser Art auf der Ebene gibt. Mit `KEY`@`end` kehrt der Cursor zu deinem Charakter zurück. Drücke abschließend die EINGABETASTE, um die Reise anzutreten. Kommt ein Feind in Sicht, wird die Reise automatisch abgebrochen; sie kann mit `KEY`V`end` fortgesetzt werden, sobald der Feind außer Sicht ist. Wann immer ein Zielcursor angezeigt wird — sowohl beim Reisen als auch beim Zielen von Zaubern und Fernangriffen — kannst du mit der Maus auf ein Kartenfeld klicken, um den Cursor dorthin zu bewegen, und erneut klicken, um zu bestätigen.
+Du wählst das Reiseziel, indem du den Cursor bewegst oder das Symbol des gewünschten Merkmals eintippst (z.B. `KEY`_`end` für einen Altar). Weitere Tastendrücke bewegen den Cursor weiter, falls es mehrere passende Merkmale auf der Ebene gibt. Mit `KEY`@`end` kehrt der Cursor zu deinem Charakter zurück. Drücke abschließend `KEY`EINGABE`end`, um die Reise anzutreten. Kommt ein Feind in Sicht, wird die Reise automatisch abgebrochen; sie kann mit `KEY`V`end` fortgesetzt werden, sobald der Feind außer Sicht ist. Wann immer ein Zielcursor angezeigt wird — beim Reisen ebenso wie beim Umsehen sowie beim Zielen von Zaubern und Fernangriffen — wechselt `KEY`LEERTASTE`end` zwischen sichtbaren Monstern, und du kannst mit der Maus auf ein Kartenfeld klicken, um den Cursor dorthin zu bewegen, und erneut klicken, um zu bestätigen.
 
 
 `TITLE`Weitere Aktionen`end`
@@ -27,20 +27,20 @@ Du wählst das Reiseziel, indem du den Cursor bewegst oder das Symbol des gewün
 `KEY`c`end`   einen Zauber wirken
 `KEY`C`end`   eine Tür schließen
 `KEY`d`end`   einen Gegenstand ablegen
-`KEY`D`end`   eine Falle entschärfen
+`KEY`D`end`   eine Falle am Boden oder an einem Behälter entschärfen
 `KEY`f`end`   eine Fernkampfwaffe abfeuern
 `KEY`F`end`   dich an einem Brunnen waschen
-`KEY`g`end`   laufen, bis etwas Interessantes gefunden wird
+`KEY`g`end`   in eine Richtung rennen, bis etwas auffällt (alt.: `KEY`/`end`)
 `KEY`i`end`   das Inventar öffnen
-`KEY`o`end`   eine Tür oder eine Truhe öffnen
+`KEY`o`end`   eine Tür oder einen Behälter öffnen
 `KEY`p`end`   an einem Altar beten
 `KEY`P`end`   den Steuerstatus anzeigen
 `KEY`q`end`   einen Trank oder aus einem Brunnen trinken
 `KEY`r`end`   ein Buch oder eine Schriftrolle lesen
 `KEY`R`end`   Edelsteine von einem Thron lösen
-`KEY`s`end`   nach Fallen suchen
+`KEY`s`end`   nach Fallen suchen (am Boden und an Behältern)
 `KEY`S`end`   auf einem Thron sitzen
-`KEY`t`end`   einen Gegenstand werfen
+`KEY`t`end`   einen Trank oder eine geeignete Waffe werfen
 `KEY`T`end`   einen getragenen/geführten Gegenstand ablegen
 `KEY`w`end`   bis zu einem Mobul warten/rasten oder bis zur Genesung
 `KEY`W`end`   einen Gegenstand anlegen/führen
@@ -59,20 +59,22 @@ Du wählst das Reiseziel, indem du den Cursor bewegst oder das Symbol des gewün
 
 `TITLE`Steuertasten`end`
 
-`KEY`TAB`end`     getragene Ausrüstung anzeigen
-`KEY`STRG+A`end`  das automatische Aufsammeln einrichten
-`KEY`STRG+D`end`  entdeckte Orientierungspunkte auflisten
-`KEY`STRG+D`end`  im Inventar, der Zauberliste und den Nachrichten abwärts blättern
-`KEY`STRG+L`end`  den Bildschirm neu zeichnen
-`KEY`STRG+P`end`  Voreinstellungen für neue Spiele festlegen
-`KEY`STRG+Q`end`  das Spiel beenden
-`KEY`STRG+R`end`  den Nachrichtenverlauf anzeigen
-`KEY`STRG+S`end`  das Spiel speichern und beenden
-`KEY`STRG+U`end`  im Inventar, der Zauberliste und den Nachrichten aufwärts blättern
-`KEY`STRG+V`end`  die Version des Spiels anzeigen
+`KEY`TAB`end`          getragene Ausrüstung anzeigen
+`KEY`ALT+EINGABE`end`  Vollbildmodus umschalten (nur grafische Version)
+`KEY`STRG+A`end`       das automatische Aufsammeln einrichten
+`KEY`STRG+D`end`       entdeckte Orientierungspunkte zeigen (auf der Karte)
+`KEY`STRG+D`end`       in Inventar, Zauberliste, Nachrichten abwärts blättern
+`KEY`STRG+L`end`       den Bildschirm neu zeichnen
+`KEY`STRG+P`end`       Voreinstellungen für neue Spiele festlegen
+`KEY`STRG+Q`end`       das Spiel beenden
+`KEY`STRG+R`end`       den Nachrichtenverlauf anzeigen
+`KEY`STRG+S`end`       das Spiel speichern und beenden
+`KEY`STRG+U`end`       in Inventar, Zauberliste, Nachrichten aufwärts blättern
+`KEY`STRG+V`end`       die Version des Spiels anzeigen
 
 
 `TITLE`Die Spielzeit`end`
+
 Die Spielzeit wird in `EMPH`Runden`end` gezählt. Üblicherweise verbraucht ein einzelner Schritt eine Runde, kann aber je nach deiner Geschwindigkeit mehr oder weniger Zeit in Anspruch nehmen. Auch die anderen Kreaturen in den Höhlen unterscheiden sich stark in ihrer Schnelligkeit. Es gibt Gerüchte über magische Gegenstände, die die Geschwindigkeit eines Lebewesens beeinflussen sollen.
 
 Umfangreichere Handlungen, etwa das Benutzen eines Gegenstands, verbrauchen mehrere Runden. Wann immer du eine Weile mit etwas beschäftigt bist und deine Gesundheit in Gefahr gerät, wird dir angeboten, dein aktuelles Vorhaben abzubrechen. Leider sind alle bis dahin aufgewendeten Runden verloren.
@@ -82,20 +84,22 @@ Die larnische Zeiteinheit ist der `EMPH`Mobul`end`. Er besteht aus einhundert Ru
 
 `TITLE`Das Inventar`end`
 
-Beim Durchstöbern des Inventars werden die für den gewählten Gegenstand verfügbaren Aktionen am unteren Rand des Fensters angezeigt. Die Taste, mit der die Aktion ausgelöst wird, steht in Klammern. Um zum ersten Gegenstand einer Art zu springen, drücke das Zeichen dieser Gegenstandsart. Zum Beispiel wählt `KEY`!`end` den ersten Trank im Inventar aus.
+Beim Durchstöbern des Inventars werden die für den gewählten Gegenstand verfügbaren Aktionen am unteren Rand des Fensters angezeigt. Die Taste, mit der eine Aktion ausgelöst wird, steht in Klammern; du kannst eine Aktion auch mit der Maus anklicken oder `KEY`?`end` drücken, um Beschreibungen der verfügbaren Aktionen anzuzeigen. Um zum ersten Gegenstand einer Art zu springen, drücke das Zeichen dieser Gegenstandsart. Zum Beispiel wählt `KEY`!`end` den ersten Trank im Inventar aus.
+
 
 `TITLE`Dialogfenster`end`
 
-Schließe ein Dialogfenster mit `KEY`EINGABE`end`/`KEY`LEERTASTE`end`, um eine Option auszuwählen, oder drücke `KEY`ESC`end`, um das Fenster ohne Auswahl zu schließen.
+Schließe ein Dialogfenster mit `KEY`EINGABE`end`/`KEY`LEERTASTE`end`, um eine Option auszuwählen, oder drücke `KEY`ESC`end` (oder klicke auf die Schaltfläche `KEY`■`end` oben rechts), um das Fenster ohne Auswahl zu schließen.
 Dialoge lassen sich mit Strg und den Pfeiltasten verschieben oder mit der Maus an ihrer Titelleiste ziehen.
-Scrollbare Fenster lassen sich mit dem Mausrad oder durch Klicken auf ihre Pfeile `KEY`^`end` und `KEY`v`end` scrollen; Gedrückthalten scrollt weiter.
+Scrollbare Fenster lassen sich mit dem Mausrad, durch Klicken auf ihre Pfeile `KEY`▲`end` und `KEY`▼`end` (Gedrückthalten scrollt weiter) oder durch Klicken auf die Scrollleiste oberhalb oder unterhalb des Schiebers seitenweise scrollen.
+In Mengeneingaben kannst du den Wert auch mit dem Mausrad anpassen, `KEY`y`end`, `KEY`d`end`, `KEY`g`end` oder `KEY`p`end` drücken, um die volle Menge zu bestätigen, oder `KEY`n`end` drücken, um abzubrechen.
 
 
 `TITLE`Zaubern`end`
 
-Wenn du das Zauberfenster mit (`KEY`c`end`) öffnest, erhältst du eine Liste der Zaubersprüche, die dein Charakter beherrscht.
+Wenn du das Zauberfenster mit `KEY`c`end` öffnest, erhältst du eine Liste der Zaubersprüche, die dein Charakter beherrscht.
 
-`EMPH`Die erste Spalte`end` zeigt das Kürzel des Zaubers; durch Eintippen der Buchstaben kannst du zu einem Zauber springen.
+`EMPH`Die erste Spalte`end` zeigt das Kürzel jedes Zaubers, mit dem du durch Eintippen der Buchstaben zu einem Zauber springen kannst (`KEY`RÜCKTASTE`end` löscht vertippte Buchstaben).
 `EMPH`Die zweite Spalte`end` zeigt den Namen des Zaubers.
 `EMPH`Die dritte Spalte`end` zeigt die Stufe des Zaubers, die den MP-Verbrauch des Zaubers bestimmt.
 `EMPH`Die vierte Spalte`end` zeigt, wie gut dein Charakter den Zauber beherrscht. Je höher diese Stufe ist, desto mächtiger ist die Wirkung des Zaubers.
@@ -103,16 +107,16 @@ Wenn du das Zauberfenster mit (`KEY`c`end`) öffnest, erhältst du eine Liste de
 
 `TITLE`Aktionen im Zauberermodus`end`
 
-Der Zauberermodus dient der Fehlersuche im Spiel; deshalb ist es unmöglich, im Zauberermodus zu sterben. Du erhältst Einblick in sonst verborgene Details des Spiels. Sobald du den Zauberermodus betrittst, gibt es kein Zurück; sämtlicher Fortschritt im Zauberermodus wird nicht in die Bestenliste aufgenommen.
+Der Zauberermodus dient der Fehlersuche im Spiel; erleidest du im Zauberermodus tödlichen Schaden, wirst du gefragt, ob du wirklich sterben willst. Du erhältst Einblick in sonst verborgene Details des Spiels. Sobald du den Zauberermodus betrittst, gibt es kein Zurück; sämtlicher Fortschritt im Zauberermodus wird nicht in die Bestenliste aufgenommen.
 Wird das Spiel mit der Kommandozeilenoption für den Zauberermodus (`KEY`-w`end`) gestartet, ist jeder Gegenstand des Spiels im Laden erhältlich.
 
 `KEY`STRG+W`end`  den Zauberermodus aktivieren
-`KEY`+`end`       eine Ebene nach unten teleportieren
-`KEY`-`end`       eine Ebene nach oben teleportieren
+`KEY`+`end`       eine Ebene nach oben teleportieren
+`KEY`-`end`       eine Ebene nach unten teleportieren
 `KEY`STRG+T`end`  innerhalb einer Ebene teleportieren
 `KEY`STRG+G`end`  ein Monster nach Wahl erschaffen
 `KEY`STRG+X`end`  die Erfahrungsstufe erhöhen
 `KEY`*`end`       dem Bankkonto 1000 Goldstücke gutschreiben
-`KEY`&`end`       dich selbst heilen
+`KEY`&`end`       TP/MP voll wiederherstellen und schwere Leiden heilen
 `KEY`STRG+F`end`  die volle Sichtbarkeit der gesamten Karte umschalten
 `KEY`STRG+C`end`  Kampfsimulation

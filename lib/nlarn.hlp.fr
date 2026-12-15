@@ -6,10 +6,10 @@
   /|\    /|\          /|\
  1 2 3  b j n        B J N
 
-Tu peux aussi utiliser le pavé numérique avec Verr Num désactivé.
-Courir signifie avancer dans une direction jusqu'à être interrompu. `KEY`g`end` ou `KEY`/`end`, suivi d'une touche de direction, te fait courir de la même façon.
+Tu peux aussi utiliser les touches fléchées ou le pavé numérique (que Verr Num soit activé ou non).
+Courir signifie avancer dans une direction jusqu'à être interrompu. `KEY`g`end` ou `KEY`/`end`, suivi d'une touche de direction, te fait courir de la même façon; suivi de `KEY`5`end`, il te fait reposer comme `KEY`w`end`.
 
-Tu peux aussi jouer à la souris: clique un endroit de la carte pour t'y rendre, clique un monstre pour tirer avec ton arme à distance ou, si tu n'en tiens pas, pour marcher vers lui et l'attaquer au corps à corps. Un clic droit sur toi-même lance un sort qui agit sur toi.
+Tu peux aussi jouer à la souris: un clic gauche sur un endroit de la carte te fait voyager jusque-là, et un clic gauche sur un monstre visible tire avec ton arme à distance (ou, si tu n'en tiens pas, attaque le monstre ou fait un pas vers lui au corps à corps). Un clic droit sur n'importe quelle case de la carte (y compris toi-même) ouvre un menu contextuel proposant les actions disponibles à cet endroit, comme voyager, attaquer, tirer ou jeter des objets, lancer des sorts, emprunter des escaliers, entrer dans des bâtiments, interagir avec les autels, fontaines ou trônes, et te reposer.
 
 
 `TITLE`Voyage automatique`end`
@@ -17,7 +17,7 @@ Tu peux aussi jouer à la souris: clique un endroit de la carte pour t'y rendre,
 `KEY`v`end`   voyager vers un lieu du niveau
 `KEY`V`end`   poursuivre le voyage
 
-Tu peux choisir la destination en déplaçant le curseur ou en tapant le symbole de l'élément voulu (par ex. `KEY`_`end` pour un autel). Presser à nouveau la touche déplace le curseur s'il y a plusieurs éléments de ce type sur le niveau. Tu peux ramener le curseur sur ton personnage avec `KEY`@`end`. Une fois la destination choisie, appuie sur ENTRÉE pour te mettre en route. Quand un ennemi entre dans ton champ de vision, le voyage s'interrompt automatiquement; tu peux le reprendre avec `KEY`V`end` dès que l'ennemi a disparu. Chaque fois qu'un curseur de ciblage est affiché — pour voyager comme pour viser un sort ou une attaque à distance — tu peux cliquer une case de la carte pour y placer le curseur, puis cliquer à nouveau pour confirmer.
+Tu peux choisir la destination en déplaçant le curseur ou en tapant le symbole de l'élément voulu (par ex. `KEY`_`end` pour un autel). Presser à nouveau la touche déplace le curseur s'il y a plusieurs éléments correspondants sur le niveau. Tu peux ramener le curseur sur ton personnage avec `KEY`@`end`. Une fois la destination choisie, appuie sur `KEY`ENTRÉE`end` pour te mettre en route. Quand un ennemi entre dans ton champ de vision, le voyage s'interrompt automatiquement; tu peux le reprendre avec `KEY`V`end` dès que l'ennemi a disparu. Chaque fois qu'un curseur de ciblage est affiché — pour voyager comme pour regarder autour de toi, viser un sort ou une attaque à distance — la touche `KEY`ESPACE`end` passe en revue les monstres visibles, et tu peux cliquer une case de la carte pour y placer le curseur puis cliquer à nouveau pour confirmer.
 
 
 `TITLE`Autres actions`end`
@@ -27,20 +27,20 @@ Tu peux choisir la destination en déplaçant le curseur ou en tapant le symbole
 `KEY`c`end`   lancer un sort
 `KEY`C`end`   fermer une porte
 `KEY`d`end`   poser un objet
-`KEY`D`end`   désamorcer un piège
+`KEY`D`end`   désamorcer un piège au sol ou sur un récipient
 `KEY`f`end`   tirer avec une arme à distance
 `KEY`F`end`   se laver à une fontaine
-`KEY`g`end`   avancer jusqu'à trouver quelque chose d'intéressant
+`KEY`g`end`   courir dans une direction jusqu'à un point d'intérêt (alt: `KEY`/`end`)
 `KEY`i`end`   ouvrir la fenêtre d'inventaire
-`KEY`o`end`   ouvrir une porte ou un coffre
+`KEY`o`end`   ouvrir une porte ou un récipient
 `KEY`p`end`   prier à un autel
 `KEY`P`end`   afficher la situation fiscale
 `KEY`q`end`   boire une potion ou à une fontaine
 `KEY`r`end`   lire un livre ou un parchemin
 `KEY`R`end`   détacher les gemmes d'un trône
-`KEY`s`end`   chercher des pièges
+`KEY`s`end`   chercher des pièges (au sol et sur les récipients)
 `KEY`S`end`   s'asseoir sur un trône
-`KEY`t`end`   jeter un objet
+`KEY`t`end`   lancer une potion ou une arme appropriée
 `KEY`T`end`   enlever un objet porté/tenu
 `KEY`w`end`   attendre/se reposer jusqu'à un mobul ou la guérison
 `KEY`W`end`   revêtir/prendre en main un objet
@@ -59,20 +59,22 @@ Tu peux choisir la destination en déplaçant le curseur ou en tapant le symbole
 
 `TITLE`Touches de contrôle`end`
 
-`KEY`TAB`end`     afficher l'équipement porté
-`KEY`CTRL+A`end`  configurer le ramassage automatique
-`KEY`CTRL+D`end`  lister les lieux remarquables découverts
-`KEY`CTRL+D`end`  page suivante dans l'inventaire, la liste des sorts et les messages
-`KEY`CTRL+L`end`  redessiner l'écran
-`KEY`CTRL+P`end`  configurer les valeurs par défaut des nouvelles parties
-`KEY`CTRL+Q`end`  quitter le jeu
-`KEY`CTRL+R`end`  afficher l'historique des messages
-`KEY`CTRL+S`end`  sauvegarder et quitter le jeu
-`KEY`CTRL+U`end`  page précédente dans l'inventaire, la liste des sorts et les messages
-`KEY`CTRL+V`end`  afficher la version du jeu
+`KEY`TAB`end`         afficher l'équipement porté
+`KEY`ALT+ENTRÉE`end`  basculer en plein écran (version graphique seulement)
+`KEY`CTRL+A`end`      configurer le ramassage automatique
+`KEY`CTRL+D`end`      lister les lieux remarquables découverts (sur la carte)
+`KEY`CTRL+D`end`      page suivante dans inventaire, sorts et messages
+`KEY`CTRL+L`end`      redessiner l'écran
+`KEY`CTRL+P`end`      configurer les valeurs par défaut des nouvelles parties
+`KEY`CTRL+Q`end`      quitter le jeu
+`KEY`CTRL+R`end`      afficher l'historique des messages
+`KEY`CTRL+S`end`      sauvegarder et quitter le jeu
+`KEY`CTRL+U`end`      page précédente dans inventaire, sorts et messages
+`KEY`CTRL+V`end`      afficher la version du jeu
 
 
 `TITLE`Le temps du jeu`end`
+
 Le temps du jeu se compte en `EMPH`tours`end`. En général, faire un pas consomme un tour, mais selon ta vitesse cela peut prendre plus ou moins de temps. La rapidité des autres créatures des cavernes varie aussi énormément. La rumeur parle d'objets magiques capables de modifier la vitesse d'un être animé.
 
 Les actions plus complexes, comme utiliser un objet, consomment plusieurs tours. Chaque fois que tu es occupé un certain temps et que ta santé est menacée, on te propose d'interrompre ton activité. Hélas, tous les tours déjà passés sont perdus.
@@ -82,20 +84,22 @@ L'unité de temps larnienne est le `EMPH`mobul`end`. Il vaut cent tours.
 
 `TITLE`L'inventaire`end`
 
-En parcourant l'inventaire, les actions valables pour l'objet sélectionné sont affichées en bas de la fenêtre. La touche qui déclenche l'action est indiquée entre parenthèses. Pour sauter au premier objet d'un type, tape le symbole de ce type d'objet. Par exemple, `KEY`!`end` sélectionne la première potion de l'inventaire.
+En parcourant l'inventaire, les actions valables pour l'objet sélectionné sont affichées en bas de la fenêtre. La touche qui déclenche une action est indiquée entre parenthèses; tu peux aussi cliquer une action à la souris ou appuyer sur `KEY`?`end` pour afficher la description des actions disponibles. Pour sauter au premier objet d'un type, tape le symbole de ce type d'objet. Par exemple, `KEY`!`end` sélectionne la première potion de l'inventaire.
+
 
 `TITLE`Fenêtres de dialogue`end`
 
-Ferme une fenêtre de dialogue avec `KEY`ENTRÉE`end`/`KEY`ESPACE`end` pour valider une option, ou appuie sur `KEY`ÉCHAP`end` pour la fermer sans rien choisir.
+Ferme une fenêtre de dialogue avec `KEY`ENTRÉE`end`/`KEY`ESPACE`end` pour valider une option, ou appuie sur `KEY`ÉCHAP`end` (ou clique sur le bouton `KEY`■`end` en haut à droite) pour la fermer sans rien choisir.
 Tu peux déplacer les fenêtres avec Ctrl et les touches fléchées, ou en faisant glisser leur barre de titre à la souris.
-Les fenêtres à défilement se font défiler avec la molette de la souris ou en cliquant leurs flèches `KEY`^`end` et `KEY`v`end`; maintenir le bouton fait défiler en continu.
+Les fenêtres à défilement se font défiler avec la molette de la souris, en cliquant leurs flèches `KEY`▲`end` et `KEY`▼`end` (maintenir le bouton fait défiler en continu), ou en cliquant sur la glissière au-dessus ou en dessous du curseur pour avancer ou reculer d'une page.
+Dans les saisies de quantité, tu peux aussi ajuster la valeur à la molette, appuyer sur `KEY`y`end`, `KEY`d`end`, `KEY`g`end` ou `KEY`p`end` pour confirmer le total, ou appuyer sur `KEY`n`end` pour annuler.
 
 
 `TITLE`Lancer des sorts`end`
 
-En ouvrant la fenêtre des sorts avec (`KEY`c`end`), tu obtiens la liste des sorts connus de ton personnage.
+En ouvrant la fenêtre des sorts avec `KEY`c`end`, tu obtiens la liste des sorts connus de ton personnage.
 
-`EMPH`La première colonne`end` montre le mnémonique du sort, qui permet de sauter à un sort en tapant ses lettres.
+`EMPH`La première colonne`end` montre le mnémonique de chaque sort, qui permet de sauter à un sort en tapant ses lettres (`KEY`RETOUR ARRIÈRE`end` efface les lettres erronées).
 `EMPH`La deuxième colonne`end` montre le nom du sort.
 `EMPH`La troisième colonne`end` montre le niveau du sort, qui détermine les PM consommés par ce sort.
 `EMPH`La quatrième colonne`end` montre le niveau de connaissance qu'a ton personnage de ce sort. Plus il est élevé, plus l'effet du sort est puissant.
@@ -103,16 +107,16 @@ En ouvrant la fenêtre des sorts avec (`KEY`c`end`), tu obtiens la liste des sor
 
 `TITLE`Actions du mode magicien`end`
 
-Le mode magicien sert à déboguer le jeu; il est donc impossible de mourir en mode magicien. Tu auras accès à des détails du jeu habituellement cachés. Une fois le mode magicien activé, il n'y a pas de retour en arrière; aucun progrès réalisé en mode magicien n'entrera au tableau des scores.
+Le mode magicien sert à déboguer le jeu; si tu subis des dégâts mortels en mode magicien, il te sera demandé si tu veux vraiment mourir. Tu auras accès à des détails du jeu habituellement cachés. Une fois le mode magicien activé, il n'y a pas de retour en arrière; aucun progrès réalisé en mode magicien n'entrera au tableau des scores.
 En démarrant le jeu avec l'option de ligne de commande du mode magicien (`KEY`-w`end`), tous les objets du jeu sont disponibles en magasin.
 
 `KEY`CTRL+W`end`  activer le mode magicien
-`KEY`+`end`       se téléporter un niveau plus bas
-`KEY`-`end`       se téléporter un niveau plus haut
+`KEY`+`end`       se téléporter un niveau plus haut
+`KEY`-`end`       se téléporter un niveau plus bas
 `KEY`CTRL+T`end`  se téléporter au sein d'un niveau
 `KEY`CTRL+G`end`  créer un monstre de ton choix
 `KEY`CTRL+X`end`  gagner un niveau d'expérience
 `KEY`*`end`       ajouter 1000 po au compte en banque
-`KEY`&`end`       se soigner
+`KEY`&`end`       restaurer tous les PV/PM et guérir les maux graves
 `KEY`CTRL+F`end`  basculer la visibilité complète de la carte
 `KEY`CTRL+C`end`  simulation de combat
