@@ -2579,24 +2579,24 @@ effect *player_effect_add(player *p, effect *e)
             break;
 
         case ET_DEC_CON:
-            p->constitution -= e->amount;
+            p->constitution = CLAMP((gint64)p->constitution - e->amount, 1, G_MAXUINT);
             break;
 
         case ET_DEC_DEX:
-            p->dexterity -= e->amount;
+            p->dexterity = CLAMP((gint64)p->dexterity - e->amount, 1, G_MAXUINT);
             break;
 
         case ET_DEC_INT:
-            p->intelligence -= e->amount;
+            p->intelligence = CLAMP((gint64)p->intelligence - e->amount, 1, G_MAXUINT);
             break;
 
         case ET_DEC_STR:
-            p->strength -= e->amount;
+            p->strength = CLAMP((gint64)p->strength - e->amount, 1, G_MAXUINT);
             player_inv_weight_recalc(p->inventory, NULL);
             break;
 
         case ET_DEC_WIS:
-            p->wisdom -= e->amount;
+            p->wisdom = CLAMP((gint64)p->wisdom - e->amount, 1, G_MAXUINT);
             break;
 
         case ET_DEC_RND:
