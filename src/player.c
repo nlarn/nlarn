@@ -1283,7 +1283,9 @@ guint64 player_calc_score(player *p, int won)
     g_assert (p != NULL);
 
     /* money */
-    score = player_get_gold(p) + p->bank_account - p->outstanding_taxes;
+    guint64 assets = (guint64)player_get_gold(p) + p->bank_account;
+    if (assets > p->outstanding_taxes)
+        score = assets - p->outstanding_taxes;
 
     /* value of equipment */
     for (guint idx = 0; idx < inv_length(p->inventory); idx++)
