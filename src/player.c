@@ -2410,10 +2410,8 @@ int player_hp_max_lose(player *p, int count)
 {
     g_assert(p != NULL);
 
-    p->hp_max -= count;
-
-    if (p->hp_max < 1)
-        p->hp_max = 1;
+    if (count > 0)
+        p->hp_max = (guint)count < p->hp_max ? p->hp_max - count : 1;
 
     if (p->hp > (int)p->hp_max)
         p->hp = p->hp_max;
@@ -2457,10 +2455,8 @@ int player_mp_max_lose(player *p, int count)
 {
     g_assert(p != NULL);
 
-    p->mp_max -= count;
-
-    if (p->mp_max < 1)
-        p->mp_max = 1;
+    if (count > 0)
+        p->mp_max = (guint)count < p->mp_max ? p->mp_max - count : 1;
 
     if (p->mp > (int)p->mp_max)
         p->mp = p->mp_max;
