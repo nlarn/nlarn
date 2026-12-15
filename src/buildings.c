@@ -1132,17 +1132,16 @@ int building_monastery(struct player *p)
             /* The cost of uncursing is 10 percent of item value.
                The item value for cursed items is reduced by 50%,
                hence divide by 5 */
-            int price = (item_price(it) / 5) * (game_difficulty(nlarn) + 1);
-            /* some items are too cheap. */
-            price = max(price, 1);
-            /* Item stacks cost per item. */
-            price *= it->count;
+            guint64 factor = (guint64)MAX(game_difficulty(nlarn), 0) + 1;
+            guint64 unit_price = MAX((guint64)(item_price(it) / 5) * factor, 1);
 
-            if (!building_player_check(p, price))
+            if (unit_price > G_MAXUINT || it->count > G_MAXUINT / unit_price
+                    || !building_player_check(p, (guint)(unit_price * it->count)))
             {
                 display_show_message(title, _("You cannot afford this service."), 0);
                 break;
             }
+            guint price = unit_price * it->count;
 
             /* the item is governed by "from" (German: dative) */
             gchar *desc = item_describe_gc(it, player_item_identified(p, it),
@@ -1195,21 +1194,23 @@ int building_monastery(struct player *p)
         /* receive healing */
         case 2:
         {
-            /* the price for healing depends on the severity of the injury */
-            int price = (player_get_hp_max(p) - p->hp) * (game_difficulty(nlarn) + 1);
-
-            if (p->hp == player_get_hp_max(p))
+            if (p->hp >= player_get_hp_max(p))
             {
                 display_show_message(title, _("You bear no wounds that require "
                     "our aid."), 0);
                 break;
             }
 
-            if (!building_player_check(p, price))
+            /* the price for healing depends on the severity of the injury */
+            guint64 wounds = (gint64)player_get_hp_max(p) - p->hp;
+            guint64 total = wounds * ((guint64)MAX(game_difficulty(nlarn), 0) + 1);
+
+            if (total > G_MAXUINT || !building_player_check(p, (guint)total))
             {
                 display_show_message(title, _("You cannot afford this service."), 0);
                 break;
             }
+            guint price = total;
 
             char *question = g_strdup_printf(_("To grant you healing, we humbly "
                 "request a donation of %d gold to our monastery. %s"), price, ayfwt);
@@ -1245,13 +1246,15 @@ int building_monastery(struct player *p)
             if (sel >= 0 && sel < disease_count)
             {
                 effect *e = player_effect_get(p, curable_diseases[sel].et);
-                int price = e->turns * (game_difficulty(nlarn) + 1);
+                guint64 total = (guint64)e->turns
+                    * ((guint64)MAX(game_difficulty(nlarn), 0) + 1);
 
-                if (!building_player_check(p, price))
+                if (total > G_MAXUINT || !building_player_check(p, (guint)total))
                 {
                     display_show_message(title, _("You cannot afford this service."), 0);
                     break;
                 }
+                guint price = total;
 
                 char *question = g_strdup_printf(_("To cleanse you of %s, we "
                     "humbly request a donation of %d gold to our monastery. "
