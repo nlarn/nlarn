@@ -23,6 +23,7 @@
 #endif
 
 #include <errno.h>
+#include <fcntl.h>
 #include <glib.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -53,6 +54,10 @@
 #include "spheres.h"
 #include "random.h"
 
+#ifndef O_BINARY
+# define O_BINARY 0
+#endif
+
 const guint MOBUL = 100;
 const guint TIMELIMIT = 30000;
 
@@ -60,17 +65,10 @@ static void game_new();
 static bool game_load();
 static void game_items_shuffle(game *g);
 
-/* file descriptor for locking the savegame file */
-static int sgfd = -1;
+/* The lock stays on a separate file across save replacement and deletion. */
+static int save_lock_fd = -1;
 
-static void game_unlock_savefile(void)
-{
-    if (sgfd >= 0)
-    {
-        close(sgfd);
-        sgfd = -1;
-    }
-}
+enum { SAVE_MAX_BYTES = 64 * 1024 * 1024 };
 
 static void print_welcome_message(bool newgame)
 {
@@ -80,54 +78,37 @@ static void print_welcome_message(bool newgame)
     log_add_entry(nlarn->log, _("For a list of commands, press '?'."));
 }
 
-static int try_locking_savegame_file(FILE *sg)
+static bool game_lock_savefile(void)
 {
-    /*
-     * get a copy of the file descriptor for locking - gzclose would close
-     * it and thus unlock the file.
-     */
-    int fd = dup(fileno(sg));
+    if (save_lock_fd >= 0)
+        return true;
 
-    /* Try to obtain the lock on the save file to avoid reading it twice */
+    g_autofree char *lock_path = g_strconcat(nlarn_savefile, ".lock", NULL);
+    int fd = g_open(lock_path, O_RDWR | O_CREAT, 0600);
+    if (fd < 0)
+        return false;
+
 #if (defined __unix) || (defined __unix__) || (defined __APPLE__)
-    if (flock(fd, LOCK_EX | LOCK_NB) == -1)
-#elif (defined(WIN32))
-    OVERLAPPED overlapvar = { 0 };
-    HANDLE h = (HANDLE)_get_osfhandle(fd);
-    if (!LockFileEx(h, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY,
-                    0, MAXDWORD, MAXDWORD, &overlapvar))
+    if (flock(fd, LOCK_EX | LOCK_NB) < 0)
+#elif defined(WIN32)
+    OVERLAPPED overlap = {0};
+    HANDLE handle = (HANDLE)_get_osfhandle(fd);
+    if (!LockFileEx(handle, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY,
+                    0, MAXDWORD, MAXDWORD, &overlap))
 #endif
     {
-        /* could not obtain the lock */
-        GString *desc = g_string_new("NLarn cannot be started.\n\n"
-                                     "Could not lock the savegame file: ");
-#if (defined __unix) || (defined __unix__) || (defined __APPLE__)
-        g_string_append(desc, strerror(errno));
-#elif (defined(WIN32))
-        LPVOID lpMsgBuf;
-        DWORD dw = GetLastError();
-
-        FormatMessage(
-            FORMAT_MESSAGE_ALLOCATE_BUFFER |
-            FORMAT_MESSAGE_FROM_SYSTEM |
-            FORMAT_MESSAGE_IGNORE_INSERTS,
-            NULL,
-            dw,
-            MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US),
-            (LPTSTR) &lpMsgBuf,
-            0, NULL
-        );
-
-        g_string_append(desc, lpMsgBuf);
-
-        LocalFree(lpMsgBuf);
+#if defined(WIN32)
+        int error = EACCES;
+#else
+        int error = errno;
 #endif
-        display_show_message(_("Error"), desc->str, 0);
-        g_string_free(desc, true);
-        exit(EXIT_FAILURE);
+        close(fd);
+        errno = error;
+        return false;
     }
 
-    return fd;
+    save_lock_fd = fd;
+    return true;
 }
 
 void game_init(struct game_config *config)
@@ -261,7 +242,6 @@ game *game_destroy(game *g)
 
 int game_save(game *g)
 {
-    int err;
     struct cJSON *obj;
     display_window *win = NULL;
 
@@ -375,57 +355,59 @@ int game_save(game *g)
     /* free memory claimed by JSON structures */
     cJSON_Delete(save);
 
-    /* open save file for writing */
-    FILE* fhandle;
-    if (sgfd >= 0)
+    const char *reason = NULL;
+    g_autofree char *temp_path = NULL;
+
+    if (!sg || strlen(sg) > SAVE_MAX_BYTES)
     {
-        /*
-         * File is already opened.
-         * We need to open a duplicate of the file descriptor as gzclose
-         * would close the file descriptor we keep to ensure the lock
-         * on the file is kept.
-         */
-        fhandle = fdopen(dup(sgfd), "w");
-        /* Position at beginning of file, otherwise zlib would append */
-        rewind(fhandle);
+        reason = _("The save data could not be prepared.");
+        goto done;
+    }
+
+    if (!game_lock_savefile())
+    {
+        reason = strerror(errno);
+        goto done;
+    }
+
+    /* Write beside the old save so the rename can replace it atomically. */
+    temp_path = g_strconcat(nlarn_savefile, ".XXXXXX", NULL);
+    int fd = g_mkstemp_full(temp_path, O_RDWR | O_BINARY, 0600);
+    if (fd < 0)
+    {
+        reason = strerror(errno);
+        goto done;
+    }
+
+    gzFile file = gzdopen(fd, "wb");
+    if (!file)
+    {
+        close(fd);
+        reason = _("The compressed save could not be opened.");
     }
     else
     {
-        /* File need to be opened for the first time */
-        fhandle = fopen(nlarn_savefile, "wb");
+        size_t length = strlen(sg);
+        int written = gzwrite(file, sg, length);
+        if (gzclose(file) != Z_OK || written != (int)length)
+            reason = _("The compressed save could not be written.");
     }
 
-    if (fhandle == NULL)
-    {
-        log_add_entry(g->log, _("Error opening save file \"%s\"."), nlarn_savefile);
-        free(sg);
-        return false;
-    }
+    if (!reason && g_rename(temp_path, nlarn_savefile) != 0)
+        reason = strerror(errno);
 
-    if (sgfd < 0)
-    {
-        /* first time save, try locking the file */
-        sgfd = try_locking_savegame_file(fhandle);
-    }
+    if (reason)
+        g_unlink(temp_path);
 
-    gzFile file = gzdopen(fileno(fhandle), "wb");
-    if (gzputs(file, sg) != (int)strlen(sg))
-    {
+done:
+    if (reason)
         log_add_entry(g->log, _("Error writing save file \"%s\": %s"),
-                nlarn_savefile, gzerror(file, &err));
-
-        free(sg);
-        return false;
-    }
-
+                      nlarn_savefile, reason);
     free(sg);
-    gzclose(file);
-
-    /* if a pop-up message has been opened, destroy it here */
-    if (win != NULL)
+    if (win)
         display_window_destroy(win);
 
-    return true;
+    return reason == NULL;
 }
 
 map *game_map(game *g, guint nmap)
@@ -682,62 +664,63 @@ static bool game_load()
 {
     display_window *win = NULL;
 
-    /* size of the buffer we allocate to store the uncompressed file content */
-    const int bufsize = 1024 * 1024 * 3;
+    /* The lock must cover the lookup as well as future replacements. */
+    if (!game_lock_savefile())
+        game_load_abort("could not lock the save file: %s", strerror(errno));
 
-    /* try to open save file */
-    FILE* file = fopen(nlarn_savefile, "rb+");
-
-    if (file == NULL)
+    int fd = g_open(nlarn_savefile, O_RDONLY | O_BINARY, 0);
+    if (fd < 0)
     {
-        /* failed to open save game file */
-        return false;
+        if (errno == ENOENT)
+            return false;
+        game_load_abort("could not open the save file: %s", strerror(errno));
     }
 
-    /*
-     * When not on Windows, lock the save file as long the process is
-     * alive. This ensures no two instances of the game can be started
-     * from the user's saved game.
-     */
-    sgfd = try_locking_savegame_file(file);
+    gzFile sg = gzdopen(fd, "rb");
+    if (!sg)
+    {
+        close(fd);
+        game_load_abort("could not open the compressed save.");
+    }
 
-    /* open the file with zlib */
-    gzFile sg = gzdopen(fileno(file), "rb");
-
-    /* if the display has been initialised, show a pop-up message */
     if (display_available())
         win = display_popup(2, 2, 0, NULL, _("Loading...."), 0);
 
-    /* temporary buffer to store uncompressed save file content */
-    char *sgbuf = g_malloc0(bufsize);
+    GString *data = g_string_new(NULL);
+    char chunk[8192];
+    int bytes;
+    bool too_large = false;
 
-    if (!gzread(sg, sgbuf, bufsize))
+    while ((bytes = gzread(sg, chunk, sizeof(chunk))) > 0)
     {
-        /* Reading the file failed. Terminate the game with an error message */
-        display_shutdown();
-        g_printerr("Failed to restore save file \"%s\".\n", nlarn_savefile);
-
-        exit(EXIT_FAILURE);
+        if (data->len + bytes > SAVE_MAX_BYTES)
+        {
+            too_large = true;
+            break;
+        }
+        g_string_append_len(data, chunk, bytes);
     }
 
-    /* close save file */
-    gzclose(sg);
-
-    /* parse save file */
-    cJSON *save = cJSON_Parse(sgbuf);
-
-    /* throw away the buffer */
-    g_free(sgbuf);
-
-    /* check for save file incompatibility */
-    bool compatible_version = false;
-    if (cJSON_GetObjectItem(save, "nlarn_version"))
+    int zstatus = gzclose(sg);
+    if (too_large || bytes < 0 || zstatus != Z_OK || data->len == 0)
     {
-        int sfv = cJSON_GetObjectItem(save, "nlarn_version")->valueint;
-
-        if (sfv == SAVEFILE_VERSION)
-            compatible_version = true;
+        g_string_free(data, true);
+        game_load_abort("the compressed save is incomplete, unreadable, or too large.");
     }
+
+    const char *end = NULL;
+    cJSON *save = cJSON_ParseWithOpts(data->str, &end, true);
+    bool parsed = cJSON_IsObject(save) && end == data->str + data->len;
+    g_string_free(data, true);
+    if (!parsed)
+    {
+        cJSON_Delete(save);
+        game_load_abort("the save does not contain a complete JSON object.");
+    }
+
+    const cJSON *version = cJSON_GetObjectItem(save, "nlarn_version");
+    bool compatible_version = cJSON_IsNumber(version)
+        && version->valuedouble == SAVEFILE_VERSION;
 
     /* handle incompatible save file */
     if (!compatible_version)
@@ -753,7 +736,6 @@ static bool game_load()
         if (display_get_yesno(_("Saved game could not be loaded. "
                     "Delete and start new game?"), NULL, NULL, NULL))
         {
-            game_unlock_savefile();
             if (g_unlink(nlarn_savefile) != 0)
                 game_load_abort("could not delete the incompatible save: %s", strerror(errno));
         }
@@ -918,11 +900,7 @@ static void game_items_shuffle(game *g)
 
 void game_delete_savefile()
 {
-    if (sgfd < 0)
-        return;
-
-    game_unlock_savefile();
-
-    /* actually delete the file */
-    g_unlink(nlarn_savefile);
+    if (save_lock_fd >= 0 && g_unlink(nlarn_savefile) != 0 && errno != ENOENT)
+        log_add_entry(nlarn->log, _("Could not delete the save file \"%s\": %s"),
+                      nlarn_savefile, strerror(errno));
 }
