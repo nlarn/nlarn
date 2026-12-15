@@ -1139,6 +1139,12 @@ int building_monastery(struct player *p)
             /* Item stacks cost per item. */
             price *= it->count;
 
+            if (!building_player_check(p, price))
+            {
+                display_show_message(title, _("You cannot afford this service."), 0);
+                break;
+            }
+
             /* the item is governed by "from" (German: dative) */
             gchar *desc = item_describe_gc(it, player_item_identified(p, it),
                                            false, true, GC_DAT);
@@ -1200,6 +1206,12 @@ int building_monastery(struct player *p)
                 break;
             }
 
+            if (!building_player_check(p, price))
+            {
+                display_show_message(title, _("You cannot afford this service."), 0);
+                break;
+            }
+
             char *question = g_strdup_printf(_("To grant you healing, we humbly "
                 "request a donation of %d gold to our monastery. %s"), price, ayfwt);
             int choice = display_get_yesno(question, NULL, NULL, NULL);
@@ -1235,6 +1247,12 @@ int building_monastery(struct player *p)
             {
                 effect *e = player_effect_get(p, curable_diseases[sel].et);
                 int price = e->turns * (game_difficulty(nlarn) + 1);
+
+                if (!building_player_check(p, price))
+                {
+                    display_show_message(title, _("You cannot afford this service."), 0);
+                    break;
+                }
 
                 char *question = g_strdup_printf(_("To cleanse you of %s, we "
                     "humbly request a donation of %d gold to our monastery. "
@@ -1419,7 +1437,8 @@ static void building_item_sell(player *p, inventory **inv, item *it)
 
     g_assert(p != NULL && it != NULL && it->type > IT_NONE && it->type < IT_MAX);
 
-    guint price = item_price(it);
+    guint count = 1;
+    guint unit_price = item_price(it);
 
     if (it->count > 1)
     {
@@ -1427,7 +1446,7 @@ static void building_item_sell(player *p, inventory **inv, item *it)
                 it->type == IT_AMMO ? ammo_name_pl(it) : item_name_pl(it->type));
 
         /* get count */
-        guint count = display_get_count(text, it->count);
+        count = display_get_count(text, it->count);
 
         if (count > it->count)
         {
@@ -1441,30 +1460,17 @@ static void building_item_sell(player *p, inventory **inv, item *it)
             /* not buying anything */
             return;
         }
-        else if (count < it->count)
-        {
-            /* player wants part of the stock */
-            bought_itm = item_split(it, count);
-        }
-
-        price *= count;
-
-        if (!building_player_check(p, price))
-        {
-            name = item_describe(bought_itm, true, false, true);
-            g_snprintf(text, 80, _("You cannot afford the %d gold for %s."),
-                       price, name);
-            g_free(name);
-
-            display_show_message(NULL, text, 0);
-
-            /* if the item has been split add it to the shop */
-            if (it != bought_itm) inv_add(inv, bought_itm);
-
-            return;
-        }
     }
-    else
+
+    guint64 total = (guint64)unit_price * count;
+    if (total > G_MAXUINT || !building_player_check(p, (guint)total))
+    {
+        display_show_message(NULL, _("You cannot afford this purchase."), 0);
+        return;
+    }
+    guint price = total;
+
+    if (it->count == 1)
     {
         name = item_describe(it, true, true, true);
         g_snprintf(text, 80, _("Do you want to buy %s for %d gold?"),
@@ -1473,6 +1479,10 @@ static void building_item_sell(player *p, inventory **inv, item *it)
 
         if (!display_get_yesno(text, NULL, NULL, NULL))
             return;
+    }
+    else if (count < it->count)
+    {
+        bought_itm = item_split(it, count);
     }
 
     /* prepare the item description for logging later */
@@ -1510,6 +1520,7 @@ static void building_item_sell(player *p, inventory **inv, item *it)
         /* item has not been added to player's inventory */
         /* if the item has been split, return it to the shop */
         if (it != bought_itm) inv_add(inv, bought_itm);
+        g_free(name);
         return;
     }
 
