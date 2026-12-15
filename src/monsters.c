@@ -2337,10 +2337,9 @@ void monster_player_attack(monster *m, player *p)
     {
         /* make monster size affect weapon damage */
         /* FIXME: handle the vorpal blade */
-        dam->amount  = (m->eq_weapon != NULL) ? weapon_damage(m->eq_weapon) : 1
-                        + (int)rand_0n(game_difficulty(nlarn) + 2)
-                        + monster_level(m)
-                        + 2 * ((monster_size(m) - MEDIUM)) / 25;
+        int base = m->eq_weapon ? weapon_damage(m->eq_weapon) : 1;
+        dam->amount = base + (int)rand_0n(game_difficulty(nlarn) + 2)
+                      + monster_level(m) + 2 * (monster_size(m) - MEDIUM) / 25;
     }
     else if (dam->type == DAM_PHYSICAL)
     {
