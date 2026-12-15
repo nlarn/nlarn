@@ -1244,7 +1244,8 @@ static bool spell_phantasmal_forces(spell *s, struct player *p)
         return false;
     }
 
-    if ((player_get_int(p) + s->knowledge - game_difficulty(nlarn)) > monster_int(m))
+    gint64 power = (gint64)player_get_int(p) + s->knowledge - game_difficulty(nlarn);
+    if (power > (gint64)monster_int(m))
     {
         if (monster_in_sight(m))
         {

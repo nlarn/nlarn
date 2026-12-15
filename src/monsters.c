@@ -4153,9 +4153,9 @@ inline int monster_ac(monster *m)
 
 inline guint monster_int(monster *m)
 {
-    return monster_data[m->type].intelligence
-            + monster_effect(m, ET_HEROISM)
-            - monster_effect(m, ET_DIZZINESS);
+    int intelligence = monster_data[m->type].intelligence
+        + monster_effect(m, ET_HEROISM) - monster_effect(m, ET_DIZZINESS);
+    return MAX(0, intelligence);
 }
 
 inline int monster_gold_chance(monster *m)
