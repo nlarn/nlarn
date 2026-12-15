@@ -88,6 +88,7 @@ static void display_window_scrollbar(display_window *dwin, guint offset,
                                      guint visible, guint total);
 static int display_window_arrow_at(display_window *dwin, int x, int y);
 static int display_scroll_getch(display_window *dwin, int *autoscroll);
+static int display_mouse_key(WINDOW *win);
 
 static display_window *display_item_details(guint x1, guint y1, guint width,
                                             item *it, player *p, bool shop);
@@ -2633,22 +2634,51 @@ int display_get_count(const char *caption, int value)
     return atoi(ivalue);
 }
 
+static int text_char_columns(gunichar ch)
+{
+    if (g_unichar_iszerowidth(ch))
+        return 0;
+    return g_unichar_iswide(ch) ? 2 : 1;
+}
+
+static int text_columns(const char *str, const char *end)
+{
+    int columns = 0;
+    for (; str < end; str = g_utf8_next_char(str))
+        columns += text_char_columns(g_utf8_get_char(str));
+    return columns;
+}
+
+static int display_read_text_key(WINDOW *win, bool *special)
+{
+#ifdef SDLPDCURSES
+    /* Wide PDCurses returns a Unicode value from wgetch(). On Windows
+       wint_t can be narrower, so preserve the full value here. */
+    int key = wgetch(win);
+    if (key >= '1' && key <= '9'
+            && (PDC_get_key_modifiers() & PDC_KEY_MODIFIER_NUMLOCK)
+            && PDC_check_key())
+        key = wgetch(win);
+    *special = SP->key_code;
+#else
+    wint_t ch;
+    int status = wget_wch(win, &ch);
+    if (status == ERR)
+        return ERR;
+    int key = ch;
+    *special = status == KEY_CODE_YES;
+#endif
+    return *special && key == KEY_MOUSE ? display_mouse_key(win) : key;
+}
+
 char *display_get_string(const char *title, const char *caption, const char *value, size_t max_len)
 {
-    /* user input */
-    int key;
+    int key = ERR;
+    bool insert_mode = true;
+    bool cont = true;
 
-    /* toggle insert / overwrite mode */
-    int insert_mode = true;
-
-    /* cursor position */
-    guint ipos = 0;
-
-    /* text to be edited */
-    GString *string = g_string_new(value);
-
-    /* continue editing the number */
-    int cont = true;
+    /* Byte offset, always at a UTF-8 character boundary. */
+    size_t ipos = 0;
 
     /* 3 spaces between border, caption + input field, 2 border */
     int basewidth = 5;
@@ -2663,7 +2693,23 @@ char *display_get_string(const char *title, const char *caption, const char *val
         max_len = maxwidth - basewidth;
     }
 
-    const guint caption_len = g_utf8_strlen(caption, -1);
+    g_autofree char *valid = value ? g_utf8_make_valid(value, -1) : NULL;
+    GString *string = g_string_new(NULL);
+    int columns = 0;
+    for (const char *ch = valid; ch && *ch; ch = g_utf8_next_char(ch))
+    {
+        gunichar c = g_utf8_get_char(ch);
+        int width = text_char_columns(c);
+        if (!g_unichar_isprint(c))
+            continue;
+        if ((size_t)(columns + width) > max_len
+                || (size_t)g_utf8_strlen(string->str, -1) >= max_len)
+            break;
+        g_string_append_unichar(string, c);
+        columns += width;
+    }
+
+    const guint caption_len = text_columns(caption, caption + strlen(caption));
 
     if (basewidth + caption_len + max_len > maxwidth)
     {
@@ -2685,8 +2731,8 @@ char *display_get_string(const char *title, const char *caption, const char *val
     GPtrArray *text = text_wrap(caption, width - basewidth, 0);
 
     /* determine if the input box fits on the last line */
-    int box_start = 3
-        + g_utf8_strlen(g_ptr_array_index(text, text->len - 1), -1);
+    const char *last_line = g_ptr_array_index(text, text->len - 1);
+    int box_start = 3 + text_columns(last_line, last_line + strlen(last_line));
     if (box_start + max_len + 2 > width)
         box_start = 2;
 
@@ -2708,49 +2754,79 @@ char *display_get_string(const char *title, const char *caption, const char *val
 
     do
     {
-        mvwaprintw(mwin->window,  mwin->height - 2, box_start,
-            CP_UI_HL_REVERSE, "%-*s", (int)max_len + 1, string->str);
+        columns = text_columns(string->str, string->str + string->len);
+        mvwaprintw(mwin->window, mwin->height - 2, box_start,
+            CP_UI_HL_REVERSE, "%s%*s", string->str,
+            (int)max_len + 1 - columns, "");
 
-        wmove(mwin->window, mwin->height - 2, box_start + ipos);
-
-        /* make cursor visible and set according to insert mode */
-        if (insert_mode)
-            curs_set(1); /* underline */
-        else
-            curs_set(2); /* block */
-
+        wmove(mwin->window, mwin->height - 2,
+              box_start + text_columns(string->str, string->str + ipos));
+        curs_set(insert_mode ? 1 : 2);
         wrefresh(mwin->window);
 
-        switch (key = display_getch(mwin->window))
+        bool special = false;
+        key = display_read_text_key(mwin->window, &special);
+        if (key == ERR)
+            continue;
+
+        if (!special && g_unichar_validate(key) && g_unichar_isprint(key))
+        {
+            const char *current = string->str + ipos;
+            bool overwrite = !insert_mode && ipos < string->len;
+            size_t remove = overwrite ? g_utf8_next_char(current) - current : 0;
+            int old_width = overwrite ? text_char_columns(g_utf8_get_char(current)) : 0;
+            int new_width = columns - old_width + text_char_columns(key);
+
+            if ((size_t)new_width > max_len || (!overwrite
+                    && (size_t)g_utf8_strlen(string->str, -1) >= max_len))
+            {
+                if (beep() == ERR)
+                    flash();
+                continue;
+            }
+
+            g_string_erase(string, ipos, remove);
+            g_string_insert_unichar(string, ipos, key);
+            ipos += g_unichar_to_utf8(key, NULL);
+            continue;
+        }
+
+        /* Nonprinting Unicode code points are not curses command keys. */
+        if (!special && key > 127)
+            continue;
+
+        switch (key)
         {
         case KEY_LEFT:
             if (ipos > 0)
-                ipos--;
+                ipos = g_utf8_prev_char(string->str + ipos) - string->str;
             break;
 
         case KEY_RIGHT:
             if (ipos < string->len)
-                ipos++;
+                ipos = g_utf8_next_char(string->str + ipos) - string->str;
             break;
 
         case KEY_BACKSPACE:
-        case 8: /* backspace generates 8, not KEY_BACKSPACE on Windows */
+        case KEY_BS:
+        case 127:
             if (ipos > 0)
             {
-                g_string_erase(string, ipos - 1, 1);
-                ipos--;
+                size_t start = g_utf8_prev_char(string->str + ipos) - string->str;
+                g_string_erase(string, start, ipos - start);
+                ipos = start;
             }
             break;
 
         case KEY_IC:
-            /* toggle insert mode */
             insert_mode = !insert_mode;
             break;
 
         case KEY_DC:
             if (ipos < string->len)
             {
-                g_string_erase(string, ipos, 1);
+                const char *current = string->str + ipos;
+                g_string_erase(string, ipos, g_utf8_next_char(current) - current);
             }
             break;
 
@@ -2773,46 +2849,8 @@ char *display_get_string(const char *title, const char *caption, const char *val
             break;
 
         default:
-            /* handle window movement first */
-            if (display_window_move(mwin, key))
-                break;
-
-            /* filter out unwanted keys */
-            if (!g_ascii_isalnum(key) && !g_ascii_ispunct(key) && (key != ' '))
-            {
-                if (!beep()) flash();
-                break;
-            }
-
-            if (insert_mode)
-            {
-                if (string->len < max_len)
-                {
-                    g_string_insert_c(string, ipos, key);
-                    if (ipos < max_len) ipos++;
-                }
-                else
-                {
-                    if (!beep()) flash();
-                }
-            }
-            else
-            {
-                if (ipos < string->len)
-                {
-                    string->str[ipos] = key;
-                    if (ipos < max_len) ipos++;
-                }
-                else if (string->len < max_len)
-                {
-                    g_string_append_c(string, key);
-                    ipos++;
-                }
-                else
-                {
-                    if (!beep()) flash();
-                }
-            }
+            if (!display_window_move(mwin, key) && beep() == ERR)
+                flash();
             break;
         }
     }
@@ -4201,26 +4239,25 @@ int display_getch(WINDOW *win) {
         }
 #endif
 
-    if (ch == KEY_MOUSE)
-    {
-        memset(&display_mouse_event, 0, sizeof(display_mouse_event));
-        /* a failed retrieval leaves an all-zero event, which no mouse
-           handling code reacts upon */
-        getmouse(&display_mouse_event);
+    return ch == KEY_MOUSE ? display_mouse_key(win) : ch;
+}
 
-        /* a left click on the window's close button aborts the dialogue */
-        display_window *dw = display_window_from_curses(win);
-        if (dw != NULL
-                && (display_mouse_event.bstate & (BUTTON1_PRESSED | BUTTON1_CLICKED))
-                && display_mouse_event.y == (int)dw->y1
-                && display_mouse_event.x >= (int)(dw->x1 + dw->width - 5)
-                && display_mouse_event.x <= (int)(dw->x1 + dw->width - 3))
-        {
-            return KEY_ESC;
-        }
-    }
+static int display_mouse_key(WINDOW *win)
+{
+    memset(&display_mouse_event, 0, sizeof(display_mouse_event));
+    /* A failed retrieval leaves an all-zero event. */
+    getmouse(&display_mouse_event);
 
-    return ch;
+    /* A click on the window close button aborts the dialogue. */
+    display_window *dw = display_window_from_curses(win);
+    if (dw != NULL
+            && (display_mouse_event.bstate & (BUTTON1_PRESSED | BUTTON1_CLICKED))
+            && display_mouse_event.y == (int)dw->y1
+            && display_mouse_event.x >= (int)(dw->x1 + dw->width) - 5
+            && display_mouse_event.x <= (int)(dw->x1 + dw->width) - 3)
+        return KEY_ESC;
+
+    return KEY_MOUSE;
 }
 
 position display_get_mouse_position(mmask_t button_mask)
