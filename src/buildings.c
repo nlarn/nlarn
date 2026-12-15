@@ -591,7 +591,6 @@ static int building_scribe_scroll(player *p)
     const int turns = 2;
     int i;
     bool split = false;
-    char question[81] = { 0 };
 
     /* check if the player owns a blank scroll */
     if (!inv_length_filtered(p->inventory, item_filter_blank_scroll))
@@ -668,7 +667,7 @@ static int building_scribe_scroll(player *p)
         return turns;
     }
 
-    g_snprintf(question, 80, _("The crafting of a scroll of %s demands a fee of"
+    g_autofree char *question = g_strdup_printf(_("The crafting of a scroll of %s demands a fee of"
         " %d gold.\nWould that be agreeable to you?"),
         noun_phrase(g_dpgettext2(NULL, "scroll", scrolls[i].name),
                     ART_NONE, GC_NOM, false, false), price);
