@@ -3892,12 +3892,11 @@ void player_item_use(player *p, inventory **inv __attribute__((unused)), item *i
 
     g_assert(p != NULL && it != NULL && it->type > IT_NONE && it->type < IT_MAX);
 
-    /* hide windows */
-    display_windows_hide();
-
     /* Check if the player is able to move. */
     if (!player_movement_possible(p))
         return;
+
+    display_windows_hide();
 
     switch (it->type)
     {
@@ -3917,9 +3916,8 @@ void player_item_use(player *p, inventory **inv __attribute__((unused)), item *i
         break;
 
     default:
-        /* NOP */
+        display_windows_show();
         return;
-        break;
     }
 
     if (result.identified)
