@@ -193,7 +193,7 @@ void shuffle(int array[], int length, int skip)
         array[i] = i;
     }
 
-    for (int i = skip; i < (length / 2); i++)
+    for (int i = skip; i < length - 1; i++)
     {
         /* randomize positions */
         int npos = i + rand_0n(length - i);
