@@ -1430,7 +1430,6 @@ static void building_item_add(inventory **inv, item *it)
 static void building_item_sell(player *p, inventory **inv, item *it)
 {
     gpointer ioid = NULL; /* oid of purchased item */
-    char text[81];
     gchar *name;
 
     /* The item the player actually bought. Usually this is the passed
@@ -1444,11 +1443,11 @@ static void building_item_sell(player *p, inventory **inv, item *it)
 
     if (it->count > 1)
     {
-        g_snprintf(text, 80, _("How many %s do you want to buy?"),
+        g_autofree char *prompt = g_strdup_printf(_("How many %s do you want to buy?"),
                 it->type == IT_AMMO ? ammo_name_pl(it) : item_name_pl(it->type));
 
         /* get count */
-        count = display_get_count(text, it->count);
+        count = display_get_count(prompt, it->count);
 
         if (count > it->count)
         {
@@ -1475,11 +1474,11 @@ static void building_item_sell(player *p, inventory **inv, item *it)
     if (it->count == 1)
     {
         name = item_describe(it, true, true, true);
-        g_snprintf(text, 80, _("Do you want to buy %s for %d gold?"),
-                   name, price);
+        g_autofree char *question = g_strdup_printf(
+                _("Do you want to buy %s for %d gold?"), name, price);
         g_free(name);
 
-        if (!display_get_yesno(text, NULL, NULL, NULL))
+        if (!display_get_yesno(question, NULL, NULL, NULL))
             return;
     }
     else if (count < it->count)
@@ -1655,7 +1654,6 @@ static void building_item_repair(player *p, inventory **inv __attribute__((unuse
 static void building_item_buy(player *p, inventory **inv, item *it)
 {
     guint count = 0;
-    char question[121];
     gchar *name;
 
     g_assert(p != NULL && it != NULL && it->type > IT_NONE && it->type < IT_MAX);
@@ -1682,7 +1680,8 @@ static void building_item_buy(player *p, inventory **inv, item *it)
 
     if (it->count > 1)
     {
-        g_snprintf(question, 120, _("How many %s do you want to sell for %d gold?"),
+        g_autofree char *question = g_strdup_printf(
+                _("How many %s do you want to sell for %d gold?"),
                 it->type == IT_AMMO ? ammo_name_pl(it) : item_name_pl(it->type), price);
 
         /* get count */
@@ -1703,8 +1702,8 @@ static void building_item_buy(player *p, inventory **inv, item *it)
     {
         count = 1;
         name = item_describe(it, player_item_known(p, it), true, true);
-        g_snprintf(question, 120, _("Do you want to sell %s for %d gold?"),
-                   name, price);
+        g_autofree char *question = g_strdup_printf(
+                _("Do you want to sell %s for %d gold?"), name, price);
 
         g_free(name);
 
