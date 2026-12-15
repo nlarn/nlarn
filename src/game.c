@@ -61,7 +61,16 @@ static bool game_load();
 static void game_items_shuffle(game *g);
 
 /* file descriptor for locking the savegame file */
-static int sgfd = 0;
+static int sgfd = -1;
+
+static void game_unlock_savefile(void)
+{
+    if (sgfd >= 0)
+    {
+        close(sgfd);
+        sgfd = -1;
+    }
+}
 
 static void print_welcome_message(bool newgame)
 {
@@ -368,7 +377,7 @@ int game_save(game *g)
 
     /* open save file for writing */
     FILE* fhandle;
-    if (sgfd)
+    if (sgfd >= 0)
     {
         /*
          * File is already opened.
@@ -393,7 +402,7 @@ int game_save(game *g)
         return false;
     }
 
-    if (!sgfd)
+    if (sgfd < 0)
     {
         /* first time save, try locking the file */
         sgfd = try_locking_savegame_file(fhandle);
@@ -744,8 +753,9 @@ static bool game_load()
         if (display_get_yesno(_("Saved game could not be loaded. "
                     "Delete and start new game?"), NULL, NULL, NULL))
         {
-            /* delete save file */
-            g_unlink(nlarn_savefile);
+            game_unlock_savefile();
+            if (g_unlink(nlarn_savefile) != 0)
+                game_load_abort("could not delete the incompatible save: %s", strerror(errno));
         }
         else
         {
@@ -908,16 +918,10 @@ static void game_items_shuffle(game *g)
 
 void game_delete_savefile()
 {
-    if (sgfd == 0)
-    {
-        /* no savegame present */
+    if (sgfd < 0)
         return;
-    }
 
-    /* close and thus unlock the savegame file descriptor;
-     * Windows won't let us delete the file otherwise */
-    close(sgfd);
-    sgfd = 0;
+    game_unlock_savefile();
 
     /* actually delete the file */
     g_unlink(nlarn_savefile);
