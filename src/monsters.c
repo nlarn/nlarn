@@ -3033,8 +3033,10 @@ void monster_genocide(monster_t monster_id)
     for (GList *iter = mlist; iter != NULL; iter = iter->next)
     {
         monster *monst = (monster *)iter->data;
-        if (monster_is_genocided(monst->type))
+        if (monster_is_genocided(monst->type) && monst->hp > 0)
         {
+            map_set_monster_at(monster_map(monst), monst->pos, NULL);
+
             /* add the monster to the game's list of dead monsters */
             g_ptr_array_add(nlarn->dead_monsters, monst);
         }
