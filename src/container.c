@@ -187,10 +187,7 @@ void container_item_add(player *p, inventory **inv, item *element)
         }
     }
 
-    /* mute the log if the container is in the player's inventory.
-       otherwise mindless burdened status messages would appear */
-    if (carried_container) log_disable(nlarn->log);
-
+    guint count = element->count;
     if (element->count > 1)
     {
         /* use the item type plural name except for ammunition */
@@ -199,7 +196,7 @@ void container_item_add(player *p, inventory **inv, item *element)
                     ? ammo_name_pl(element) : item_name_pl(element->type),
                 container_desc);
 
-        guint count = display_get_count(q, element->count);
+        count = display_get_count(q, element->count);
         g_free(q);
 
         if (count == 0)
@@ -207,21 +204,18 @@ void container_item_add(player *p, inventory **inv, item *element)
             g_free(container_desc);
             return;
         }
+    }
 
-        if (count < element->count)
-        {
-            /* replace element with a copy of element with the chosen amount */
-            element = item_split(element, count);
-        }
-        else
-        {
-            /* remove the entire item from the player's inventory */
-            inv_del_element(&p->inventory, element);
-        }
+    /* Suppress transient burden messages while removing the stack. */
+    if (carried_container) log_disable(nlarn->log);
+
+    if (count < element->count)
+    {
+        element = item_split(element, count);
     }
     else
     {
-        /* remove the item from the player's inventory */
+        /* remove the entire stack from the player's inventory */
         inv_del_element(&p->inventory, element);
     }
 
