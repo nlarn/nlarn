@@ -204,11 +204,14 @@ void shuffle(int array[], int length, int skip)
 }
 
 double levy_random(double c, double mu) {
-    double u = (double) rand_0n(UINT32_MAX) / UINT32_MAX;
-    double v = (double) rand_0n(UINT32_MAX) / UINT32_MAX;
+    if (!isfinite(c) || !isfinite(mu) || c <= 0 || mu <= 0)
+        return NAN;
+
+    double u = ((double)rand_0n(UINT32_MAX) + 1) / ((double)UINT32_MAX + 2);
+    double v = ((double)rand_0n(UINT32_MAX) + 1) / ((double)UINT32_MAX + 2);
 
     // Inverse transformation for the Lévy distribution
-    double x = c / pow(cos(G_PI * (v - 0.5)), 2) * pow(sin(G_PI * (u - 0.5)), -2 / mu);
+    double x = c / pow(cos(G_PI * (v - 0.5)), 2) * pow(fabs(sin(G_PI * (u - 0.5))), -2 / mu);
 
     return x;
 }
@@ -217,11 +220,9 @@ int levy_element(int max, double c, double mu) {
     // Generate a random number in the Lévy distribution
     double random_value = levy_random(c, mu);
 
-    int ret = (int)fmod(log(random_value), max);
+    if (max <= 1 || !isfinite(random_value) || random_value <= 0)
+        return 0;
 
-    // Ensure index is valid
-    if (ret < 0) ret = 0;
-    if (ret >= max) ret = max - 1;
-
-    return ret;
+    double index = fmod(log(random_value), max);
+    return index > 0 ? (int)index : 0;
 }
