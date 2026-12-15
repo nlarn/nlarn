@@ -26,7 +26,7 @@
 #include "spheres.h"
 
 static sphere *sphere_at(const game *g, position pos, const sphere *s);
-static void sphere_hit_owner(const game *g, sphere *s);
+static void sphere_hit_player(const game *g, sphere *s);
 static void sphere_kill_monster(sphere *s, monster *m);
 static void sphere_hit_sphere(const game *g, sphere *s, sphere *other);
 
@@ -141,10 +141,10 @@ void sphere_move(sphere *s, game *g)
     }
     /* otherwise stand still */
 
-    /* sphere rolled over its creator */
-    if (pos_identical(s->pos, s->owner->pos))
+    /* A sphere can hit the player even if nobody owns it. */
+    if (pos_identical(s->pos, g->p->pos))
     {
-        sphere_hit_owner(g, s);
+        sphere_hit_player(g, s);
         return;
     }
 
@@ -208,11 +208,11 @@ static sphere *sphere_at(const game *g, const position pos, const sphere *s)
     return NULL;
 }
 
-static void sphere_hit_owner(const game *g, sphere *s)
+static void sphere_hit_player(const game *g, sphere *s)
 {
     log_add_entry(nlarn->log, _("You are hit by a sphere of annihilation!"));
 
-    if (player_effect(s->owner, ET_CANCELLATION))
+    if (player_effect(g->p, ET_CANCELLATION))
     {
         /* cancellation protects from spheres */
         log_add_entry(nlarn->log,
@@ -226,7 +226,7 @@ static void sphere_hit_owner(const game *g, sphere *s)
     }
     else
     {
-        player_die(s->owner, PD_SPHERE, 0);
+        player_die(g->p, PD_SPHERE, 0);
     }
 }
 
