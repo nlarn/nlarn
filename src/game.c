@@ -194,7 +194,8 @@ game *game_destroy(game *g)
     g_hash_table_destroy(g->monsters);
     g_ptr_array_free(g->dead_monsters, true);
 
-    g_ptr_array_foreach(g->spheres, (GFunc)sphere_destroy, g);
+    while (g->spheres->len > 0)
+        sphere_destroy(g_ptr_array_index(g->spheres, g->spheres->len - 1), g);
     g_ptr_array_free(g->spheres, true);
     g_free(g);
 
@@ -478,7 +479,7 @@ void game_spin_the_wheel(game *g)
     game_remove_dead_monsters(g);
 
     /* move all spheres */
-    g_ptr_array_foreach(g->spheres, (GFunc)sphere_move, g);
+    spheres_move(g);
 
     /* calculate bank interest */
     building_bank_calc_interest(g);

@@ -39,6 +39,6 @@ void sphere_destroy(sphere *s, const struct game *g);
 void sphere_serialize(const sphere *s, cJSON *root);
 void sphere_deserialize(const cJSON *serialized, const struct game *g);
 
-void sphere_move(sphere *s, struct game *g);
+void spheres_move(struct game *g);
 
 #endif

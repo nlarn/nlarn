@@ -45,11 +45,6 @@ static void map_make_lake(map *m, map_tile_t laketype);
 static void map_make_treasure_room(map *m, rectangle **rooms);
 static int map_validate(map *m);
 
-static inline void map_sphere_destroy(sphere *s, map *m __attribute__((unused)))
-{
-    sphere_destroy(s, nlarn);
-}
-
 const map_tile_data map_tiles[LT_MAX] =
 {
     /* type         gly  color            desc           pa tr */
@@ -344,7 +339,12 @@ void map_destroy(map *m)
     g_assert(m != NULL);
 
     /* destroy spheres on this level */
-    g_ptr_array_foreach(nlarn->spheres, (GFunc)map_sphere_destroy, m);
+    for (guint idx = nlarn->spheres->len; idx > 0; idx--)
+    {
+        sphere *s = g_ptr_array_index(nlarn->spheres, idx - 1);
+        if (Z(s->pos) == m->nlevel)
+            sphere_destroy(s, nlarn);
+    }
 
     /* destroy items and monsters */
     for (int y = 0; y < MAP_MAX_Y; y++)

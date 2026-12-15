@@ -94,22 +94,15 @@ void sphere_deserialize(const cJSON *serialized, const game *g)
     g_ptr_array_add(g->spheres, s);
 }
 
-void sphere_move(sphere *s, game *g)
+static void sphere_move(sphere *s, game *g)
 {
     int tries = 0;
     monster *m;
 
     g_assert(s != NULL && g != NULL);
 
-    /* reduce lifetime */
-    s->lifetime--;
-
-    /* sphere has reached end of life */
-    if (s->lifetime == 0)
-    {
-        sphere_destroy(s, g);
+    if (!s->lifetime || --s->lifetime == 0)
         return;
-    }
 
     map *smap = game_map(g, Z(s->pos));
 
@@ -160,7 +153,7 @@ void sphere_move(sphere *s, game *g)
                         monster_get_name_art(m, ART_DEF, GC_NOM, true));
             }
 
-            sphere_destroy(s, g);
+            s->lifetime = 0;
 
             return;
         }
@@ -175,7 +168,7 @@ void sphere_move(sphere *s, game *g)
                         monster_name(m));
             }
 
-            sphere_destroy(s, g);
+            s->lifetime = 0;
 
             return;
         }
@@ -194,6 +187,19 @@ void sphere_move(sphere *s, game *g)
     }
 }
 
+void spheres_move(game *g)
+{
+    /* A collision can retire either the current sphere or another one. */
+    for (guint idx = 0; idx < g->spheres->len; idx++)
+        sphere_move(g_ptr_array_index(g->spheres, idx), g);
+
+    for (guint idx = g->spheres->len; idx > 0; idx--)
+    {
+        sphere *s = g_ptr_array_index(g->spheres, idx - 1);
+        if (!s->lifetime)
+            sphere_destroy(s, g);
+    }
+}
 
 static sphere *sphere_at(const game *g, const position pos, const sphere *s)
 {
@@ -201,7 +207,7 @@ static sphere *sphere_at(const game *g, const position pos, const sphere *s)
     {
         sphere *cs = g_ptr_array_index(g->spheres, idx);
 
-        if (s != cs && pos_identical(cs->pos, pos))
+        if (s != cs && cs->lifetime && pos_identical(cs->pos, pos))
             return cs;
     }
 
@@ -219,7 +225,7 @@ static void sphere_hit_player(const game *g, sphere *s)
                 "As the cancellation takes effect, you "
                 "hear a great earth shaking blast!");
 
-        sphere_destroy(s, g);
+        s->lifetime = 0;
 
         effect *e = player_effect_get(g->p, ET_CANCELLATION);
         player_effect_del(g->p, e);
@@ -300,6 +306,6 @@ static void sphere_hit_sphere(const game *g, sphere *s, sphere *other)
     }
     damage_free(dam);
 
-    sphere_destroy(s, g);
-    sphere_destroy(other, g);
+    s->lifetime = 0;
+    other->lifetime = 0;
 }
