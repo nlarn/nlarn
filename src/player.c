@@ -622,6 +622,20 @@ cJSON *player_serialize(player *p)
     return pser;
 }
 
+static guint player_load_experience(const cJSON *obj, const char *name)
+{
+    const cJSON *number = cJSON_GetObjectItem(obj, name);
+    if (!cJSON_IsNumber(number) || !(number->valuedouble >= 0
+            && number->valuedouble <= G_MAXUINT))
+        game_load_abort("the player %s is out of range.", name);
+
+    guint experience = (guint)number->valuedouble;
+    if (number->valuedouble != experience)
+        game_load_abort("the player %s must be a whole number.", name);
+
+    return experience;
+}
+
 player *player_deserialize(cJSON *pser)
 {
     cJSON *elem;
@@ -651,13 +665,11 @@ player *player_deserialize(cJSON *pser)
     cJSON *godly_obj = cJSON_GetObjectItem(pser, "godly_goodwill");
     p->godly_goodwill = godly_obj != NULL ? godly_obj->valueint : 0;
 
-    const cJSON *xp = cJSON_GetObjectItem(pser, "experience");
-    if (!cJSON_IsNumber(xp) || xp->valuedouble < 0 || xp->valuedouble > G_MAXUINT)
-        game_load_abort("the player experience is invalid.");
-    p->experience = (guint)xp->valuedouble;
+    p->experience = player_load_experience(pser, "experience");
 
     const cJSON *level = cJSON_GetObjectItem(pser, "level");
     if (!cJSON_IsNumber(level) || level->valueint < 1
+            || level->valuedouble != level->valueint
             || level->valuedouble > G_N_ELEMENTS(player_level_desc))
         game_load_abort("the player level is out of range.");
     p->level = level->valueint;
@@ -843,7 +855,7 @@ player *player_deserialize(cJSON *pser)
     p->stats.gold_spent_taxes     = cJSON_GetObjectItem(obj, "gold_spent_taxes")->valueint;
 
     p->stats.max_level = cJSON_GetObjectItem(obj, "max_level")->valueint;
-    p->stats.max_xp = cJSON_GetObjectItem(obj, "max_xp")->valueint;
+    p->stats.max_xp = player_load_experience(obj, "max_xp");
 
     p->stats.str_orig = cJSON_GetObjectItem(obj, "str_orig")->valueint;
     p->stats.int_orig = cJSON_GetObjectItem(obj, "int_orig")->valueint;
