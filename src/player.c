@@ -2034,12 +2034,12 @@ static void player_apply_poison(player *p, int amount, player_cod cause_type, in
 
 static void player_apply_stat_drain(player *p, effect_t et, int chance_pct)
 {
-    if (!player_effect(p, ET_SUSTAINMENT)
-        && chance(chance_pct -= player_get_con(p)))
+    gint64 probability = (gint64)chance_pct - player_get_con(p);
+
+    if (!player_effect(p, ET_SUSTAINMENT) && chance(probability))
     {
         effect *e = effect_new(et);
-        /* the default number of turns is 1 */
-        e->turns = chance_pct * 5;
+        e->turns = MIN(probability, 100) * 5;
         (void)player_effect_add(p, e);
 
         switch (et)
@@ -2322,7 +2322,7 @@ void player_damage_take(player *p, damage *dam, player_cod cause_type, int cause
 
     case DAM_CONFUSION:
         /* check if the player succumbs to the monster's stare */
-        if (chance(damage_amount - player_get_int(p)))
+        if (chance((gint64)damage_amount - player_get_int(p)))
         {
             player_effect_add(p, effect_new(ET_CONFUSION));
         }
@@ -2335,7 +2335,7 @@ void player_damage_take(player *p, damage *dam, player_cod cause_type, int cause
 
     case DAM_PARALYSIS:
         /* check if the player succumbs to the monster's stare */
-        if (chance(damage_amount - player_get_int(p)))
+        if (chance((gint64)damage_amount - player_get_int(p)))
         {
             player_effect_add(p, effect_new(ET_PARALYSIS));
         }
@@ -2357,7 +2357,7 @@ void player_damage_take(player *p, damage *dam, player_cod cause_type, int cause
 
     case DAM_DRAIN_LIFE:
         if (player_effect(p, ET_UNDEAD_PROTECTION)
-                || !chance(damage_amount - player_get_wis(p)))
+                || !chance((gint64)damage_amount - player_get_wis(p)))
         {
             /* undead protection cancels drain life attacks */
             log_add_entry(nlarn->log, _("You are not affected."));
@@ -4572,7 +4572,7 @@ void player_search(player *p)
         {
             /* found an unknown trap - determine the chance that
              * the player can find it */
-            int prop = (trap_chance(tt) / 2) + player_get_int(p);
+            gint64 prop = (trap_chance(tt) / 2) + (gint64)player_get_int(p);
 
             if (chance(prop))
             {
@@ -4594,7 +4594,7 @@ void player_search(player *p)
                 item *c = inv_get_filtered(*ti, idx, item_filter_container);
 
                 /* the chance that the player discovers the trap is 3 * int */
-                if (c->cursed && !c->blessed_known && chance(player_get_int(p) * 3))
+                if (c->cursed && !c->blessed_known && chance((gint64)player_get_int(p) * 3))
                 {
                     gchar *idesc = item_describe(c, false, true, true);
                     /* the container is cursed */

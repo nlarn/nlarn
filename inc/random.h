@@ -20,6 +20,7 @@
 #define RANDOM_H
 
 #include <glib.h>
+#include <stdbool.h>
 
 #include "cJSON.h"
 
@@ -45,10 +46,10 @@ static inline guint32 rand_1n(const guint32 n)
     return (n <= 1) ? 1 : rand_m_n(1, n);
 }
 
-static inline bool chance(const guint32 percent)
+/* Keep consuming a roll at the endpoints, as for any other probability. */
+static inline bool chance(gint64 percent)
 {
-    g_assert(percent < 101);
-    return (percent >= rand_1n(101));
+    return percent >= (gint64)rand_1n(101);
 }
 
 int divert(int value, int percent);

@@ -340,7 +340,7 @@ guint trap_disarm(struct player *p)
     }
 
     /* determine the player's chance to disable the trap */
-    guint prop = ((100 - trap_chance(tt)) / 10) + p->level;
+    gint64 prop = ((100 - trap_chance(tt)) / 10) + (gint64)p->level;
 
     if (magical_trap)
     {

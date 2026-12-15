@@ -840,7 +840,7 @@ static bool spell_type_point(spell *s, struct player *p)
             if (damage_amount < 1) damage_amount = 1;
 
             /* If gods are angry (negative goodwill), risk backlash */
-            if (p->godly_goodwill < 0 && chance(-p->godly_goodwill))
+            if (p->godly_goodwill < 0 && chance(-(gint64)p->godly_goodwill))
             {
                 /* Backlash: player takes damage instead */
                 log_add_entry(nlarn->log, _("The gods are angry! The spell backfires!"));
@@ -860,7 +860,7 @@ static bool spell_type_point(spell *s, struct player *p)
 
         /* polymorph */
     case SP_PLY:
-        if (chance(5 * max(1, monster_level(m) - 2 * s->knowledge)))
+        if (chance(5 * MAX(1, monster_level(m) - 2 * (gint64)s->knowledge)))
         {
             /* It didn't work */
             spell_print_failure_message(s, m);

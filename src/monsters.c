@@ -1080,9 +1080,9 @@ monster *monster_new_by_level(position pos)
 
         int monster_id_min;
 
-        if (chance(2 * game_difficulty(nlarn)))
+        if (chance(2 * (gint64)game_difficulty(nlarn)))
             maxstep += 2;
-        else if (chance(7 * (game_difficulty(nlarn) + 1)))
+        else if (chance(7 * ((gint64)game_difficulty(nlarn) + 1)))
             maxstep++;
         else if (chance(10))
             minstep--;

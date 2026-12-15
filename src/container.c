@@ -392,7 +392,7 @@ bool container_untrap(player *p)
     g_free(desc);
     desc = item_describe_gc(container, true, true, true, GC_DAT);
 
-    guint prop = (2 * player_get_dex(p)) + p->level;
+    gint64 prop = 2 * (gint64)player_get_dex(p) + p->level;
     log_add_entry(nlarn->log, _("You try to disarm the trap on %s."), desc);
     /*
        Time usage: container type * 2:
@@ -458,7 +458,7 @@ static bool container_trigger_trap(player *p, item *container, bool force)
 
     /* if player knows that the container is trapped,
      * the chance to trigger the trap is lowered */
-    if (!force && container->blessed_known && chance(3 * player_get_dex(p)))
+    if (!force && container->blessed_known && chance(3 * (gint64)player_get_dex(p)))
     {
         /* the container is governed by "the trap on" (German: dative) */
         gchar *idesc = item_describe_gc(container, false, true, true, GC_DAT);

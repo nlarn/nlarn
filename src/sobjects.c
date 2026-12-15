@@ -930,7 +930,7 @@ int player_throne_pillage(player *p)
         return 0;
     }
 
-    if (chance(2 * player_get_dex(p)))
+    if (chance(2 * (gint64)player_get_dex(p)))
     {
         for (guint i = 0, i_max = rand_1n(4); i < i_max; i++)
         {
