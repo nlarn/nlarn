@@ -651,8 +651,16 @@ player *player_deserialize(cJSON *pser)
     cJSON *godly_obj = cJSON_GetObjectItem(pser, "godly_goodwill");
     p->godly_goodwill = godly_obj != NULL ? godly_obj->valueint : 0;
 
-    p->experience = cJSON_GetObjectItem(pser, "experience")->valueint;
-    p->level = cJSON_GetObjectItem(pser, "level")->valueint;
+    const cJSON *xp = cJSON_GetObjectItem(pser, "experience");
+    if (!cJSON_IsNumber(xp) || xp->valuedouble < 0 || xp->valuedouble > G_MAXUINT)
+        game_load_abort("the player experience is invalid.");
+    p->experience = (guint)xp->valuedouble;
+
+    const cJSON *level = cJSON_GetObjectItem(pser, "level");
+    if (!cJSON_IsNumber(level) || level->valueint < 1
+            || level->valuedouble > G_N_ELEMENTS(player_level_desc))
+        game_load_abort("the player level is out of range.");
+    p->level = level->valueint;
 
     p->speed = cJSON_GetObjectItem(pser, "speed")->valueint;
     p->movement = cJSON_GetObjectItem(pser, "movement")->valueint;
@@ -1842,10 +1850,10 @@ void player_level_gain(player *p, int count)
 {
     g_assert(p != NULL && count > 0);
 
-    /* experience level 100 is the end of the career */
-    if (p->level == 100)
+    if (p->level >= G_N_ELEMENTS(player_level_desc))
         return;
 
+    count = MIN((guint)count, G_N_ELEMENTS(player_level_desc) - p->level);
     const char *desc_orig = player_get_level_desc(p);
 
     p->level += count;
@@ -1924,15 +1932,16 @@ void player_exp_gain(player *p, int count)
     if (count <= 0)
         return;
 
-    int numlevels = 0;
+    guint numlevels = 0;
 
     g_assert(p != NULL);
-    p->experience += count;
+    p->experience = MIN((guint64)p->experience + count, G_MAXUINT);
 
     if (p->stats.max_xp < p->experience)
         p->stats.max_xp = p->experience;
 
-    while (player_lvl_exp[p->level + numlevels] <= p->experience)
+    while (p->level + numlevels < G_N_ELEMENTS(player_level_desc)
+            && player_lvl_exp[p->level + numlevels] <= p->experience)
         numlevels++;
 
     if (numlevels)
@@ -2525,10 +2534,13 @@ effect *player_effect_add(player *p, effect *e)
             break;
 
         case ET_INC_EXP:
-            /* looks like a reasonable amount */
-            player_exp_gain(p, rand_1n(player_lvl_exp[p->level - 1]
-                                    - player_lvl_exp[p->level - 2]));
+        {
+            /* Use the first level interval when the player starts at level 1. */
+            guint level = MAX(p->level, 2);
+            player_exp_gain(p, rand_1n(player_lvl_exp[level - 1]
+                                    - player_lvl_exp[level - 2]));
             break;
+        }
 
         case ET_INC_HP:
         case ET_MAX_HP:
