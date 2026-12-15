@@ -266,18 +266,17 @@ void inv_erode(inventory **inv, item_erosion_type iet,
 {
     g_return_if_fail(inv != NULL);
 
-    for (guint idx = 0; idx < inv_length(*inv); idx++)
+    /* Process the original entries. Newly spilled items are appended
+       and will be subject to erosion on the next pass. */
+    guint remaining = inv_length(*inv);
+    guint idx = 0;
+    while (remaining-- && idx < inv_length(*inv))
     {
         item *it = inv_get(*inv, idx);
+        if ((ifilter == NULL || ifilter(it)) && !item_erode(inv, it, iet, visible))
+            continue;  /* the next item has shifted into idx */
 
-        /*
-         * If no filter was given, erode all items, otherwise
-         * those which are agreed on by the filter function.
-         */
-        if (ifilter == NULL || ifilter(it))
-        {
-            item_erode(inv, it, iet, visible);
-        }
+        idx++;
     }
 }
 
