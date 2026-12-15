@@ -857,10 +857,8 @@ player *player_deserialize(cJSON *pser)
     return p;
 }
 
-static void player_effects_expire(gpointer effect_id, gpointer pptr)
+static void player_effect_tick(player *p, effect *e)
 {
-    effect *e = game_effect_get(nlarn, effect_id);
-    player *p = (player *)pptr;
 
     /* trapped counter only reduces on movement */
     if (e->type != ET_TRAPPED && effect_expire(e) == -1)
@@ -884,6 +882,22 @@ static void player_effects_expire(gpointer effect_id, gpointer pptr)
             if (interrupt_actions)
                 p->attacked = true;
         }
+    }
+}
+
+static void player_effects_expire(player *p)
+{
+    if (!p->effects->len)
+        return;
+
+    /* Effect removal can also change the burden effects. Tick the
+       original IDs once and skip any that have since been removed. */
+    g_autoptr(GPtrArray) effects = g_ptr_array_copy(p->effects, NULL, NULL);
+    for (guint idx = 0; idx < effects->len; idx++)
+    {
+        gpointer oid = g_ptr_array_index(effects, idx);
+        if (g_ptr_array_find(p->effects, oid, NULL))
+            player_effect_tick(p, game_effect_get(nlarn, oid));
     }
 }
 
@@ -963,7 +977,7 @@ bool player_make_move(player *p, guint turns, bool interruptible, const char *de
             game_spin_the_wheel(nlarn);
 
             /* expire temporary effects */
-            g_ptr_array_foreach(p->effects, player_effects_expire, p);
+            player_effects_expire(p);
 
             /* handle regeneration */
             if (p->regen_counter == 0)

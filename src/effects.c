@@ -820,18 +820,15 @@ int effect_query(GPtrArray *ea, effect_t type)
     return amount;
 }
 
-int effect_expire(effect *e)
+gint64 effect_expire(effect *e)
 {
     g_assert(e != NULL);
 
+    if (e->turns == 1)
+        return -1;
+
     if (e->turns > 1)
-    {
         e->turns--;
-    }
-    else if (e->turns != 0)
-    {
-        e->turns = -1;
-    }
 
     return e->turns;
 }

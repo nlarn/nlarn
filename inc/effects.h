@@ -164,6 +164,6 @@ int effect_query(GPtrArray *ea, effect_t type);
  * @param e an effect
  * @return turns remaining. Expired effects return -1, permanent effects 0
  */
-int effect_expire(effect *e);
+gint64 effect_expire(effect *e);
 
 #endif
