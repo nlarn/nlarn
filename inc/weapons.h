@@ -173,7 +173,7 @@ int weapon_instakill_chance(weapon_t wt, monster_t mt);
 
 static inline int ammo_base_damage(const item *ammo)
 {
-    g_assert(ammo->id < WT_MAX);
+    g_assert(ammo->id < AMT_MAX);
     return ammos[ammo->id].damage;
 }
 
@@ -188,7 +188,7 @@ static inline int ammo_damage(const item *ammo)
 
 static inline int ammo_base_accuracy(const item *ammo)
 {
-    g_assert(ammo->id < WT_MAX);
+    g_assert(ammo->id < AMT_MAX);
     return ammos[ammo->id].accuracy;
 }
 

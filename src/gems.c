@@ -69,6 +69,6 @@ int gem_price(const item *gem)
 
 int gem_size(const item *gem)
 {
-    g_assert(gem->type == IT_GEM && gem->id < IT_MAX);
+    g_assert(gem->type == IT_GEM && gem->id < GT_MAX);
     return gem->bonus;
 }
