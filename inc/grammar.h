@@ -50,7 +50,7 @@ typedef enum article_t
  *
  *     [<class>:]<forms>[|<plural forms>]
  *
- * where <forms> and <plural forms> each are
+ * where `<forms>` and `<plural forms>` each are
  *
  *     <nominative>[;<accusative>[;<dative>[;<genitive>]]]
  *

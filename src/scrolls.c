@@ -290,9 +290,9 @@ static int scroll_with_effect(struct player *p, item *r_scroll)
  *
  * @param p The player
  * @param r_scroll The scroll just read
- *
+ * @return The number of annihilated demons.
  */
-static int scroll_annihilate(struct player *p, item *r_scroll __attribute__((unused)))
+static int scroll_annihilate(struct player *p, __attribute__((unused)) item *r_scroll)
 {
     g_assert(p != NULL);
 

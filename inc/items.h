@@ -161,17 +161,6 @@ int item_compare(item *a, item *b);
 int item_sort(gconstpointer a, gconstpointer b, gpointer data, bool force_id);
 
 /**
- * Describe an item.
- *
- * @param it the item
- * @param known true if the item is known to the player.
- * @param singular true if the item count shall be ignored and the description
- *        for a single item of a stack shall be returned.
- * @param definite true if the description shall be prepended by the definite
- *        article.
- * @return a newly allocated string that should be disposed with g_free().
- */
-/**
  * @brief Describe an item as a noun phrase.
  *
  * @param it The item.
@@ -204,12 +193,12 @@ int item_weight(item *it);
  * Determine the colour of the given object.
  *
  * @param it an item
- * @return the coulour
+ * @return the colour
  */
 colour_t item_colour(item *it);
 
 
-/*
+/**
  * @brief Determine the chance if an item breaks when exposed to force.
  *
  * @param it an item

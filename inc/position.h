@@ -101,6 +101,7 @@ int pos_valid(position pos);
  * @brief Determine the direction of a position relative to another position.
  * @param origin The source position.
  * @param target The target position.
+ * @return The direction from origin towards target.
  */
 direction pos_dir(position origin, position target);
 
@@ -108,12 +109,12 @@ direction pos_dir(position origin, position target);
  * Create a new rectangle of given dimensions.
  * Does a sanity check and replaces out-of-bounds values.
  *
- * @param x1
- * @param y1
- * @param x2
- * @param y2
+ * @param x1 Left X coordinate.
+ * @param y1 Top Y coordinate.
+ * @param x2 Right X coordinate.
+ * @param y2 Bottom Y coordinate.
  *
- * @return corrected area
+ * @return A clamping-corrected rectangle.
  */
 rectangle rect_new(int x1, int y1, int x2, int y2);
 
@@ -145,7 +146,7 @@ area *area_new_circle(position center, guint radius, bool hollow);
  *
  * @param center The center of the circle
  * @param radius The radius of the circle
- * @param obstacles An area with every obstructed point set.
+ * @param obstacles An area with every obstructed point set (will be freed).
  * @return a new area.
  */
 area *area_new_circle_flooded(position center, guint radius, area *obstacles);

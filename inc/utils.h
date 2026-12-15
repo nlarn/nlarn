@@ -127,7 +127,7 @@ size_t strv_append(GStrv *list, const char *str);
  * @param list A pointer to an array of strings
  * @param str A string
  *
- * return The length of the string array
+ * @return The new length of the string array, or 0 if str was already present.
  */
 size_t strv_append_unique(GStrv *list, const char *str);
 

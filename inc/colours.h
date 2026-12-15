@@ -323,17 +323,18 @@ DECLARE_ENUM(ui_colour_scheme, UI_COLOUR_SCHEME_ENUM)
 // Colour pair initialisation
 void colours_init(int ui_colour_scheme);
 
-/*
- * Colour pair lookup for colour augmented strings
+/**
+ * Colour pair lookup for colour augmented strings.
  *
  * For the playfield, this accepts all available colours,
  * for the UI only a limited amount is accepted:
- *     - WHITE
- *     - TITLE
  *     - EMPH
+ *     - TITLE
+ *     - KEY
  *
- * @param color name string
- * @param the background colour (i.e. PF_BG or UI_BG)
+ * @param colour_name colour name string
+ * @param bg the background colour (i.e. PF_BG or UI_BG)
+ * @return the matching colour_t, or COLOURLESS if unknown
  */
 colour_t colour_lookup(const char *colour_name, colour_t bg);
 

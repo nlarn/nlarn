@@ -143,8 +143,11 @@ bool weapon_throw_pos_hit(const GList *traj, const damage_originator *damo,
  * monster's square), and drops or destroys the spent ammunition exactly
  * like a player-fired shot would.
  *
+ * @param traj the trajectory up to the current position
+ * @param damo the originator of the shot
  * @param data1 the shooter's weapon (item*)
  * @param data2 the single piece of ammunition being fired (item*)
+ * @return true if the shot hit something and stops, false otherwise
  */
 bool weapon_shoot_hit(const GList *traj, const damage_originator *damo,
     gpointer data1, gpointer data2);
@@ -162,8 +165,9 @@ char *weapon_shortdesc(item *weapon, guint available_space);
  * Returns the percentual chance that the given weapon type
  * can instantly kill the given monster type.
  *
- * @param wt A #weapon_t
- * @param mt A #monster_t
+ * @param wt A weapon_t
+ * @param mt A monster_t
+ * @return The percentual instant-kill chance (0-100).
  */
 int weapon_instakill_chance(weapon_t wt, monster_t mt);
 

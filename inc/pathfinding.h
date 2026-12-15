@@ -62,7 +62,7 @@ path *path_find(map *m, position start, position goal,
 /**
  * @brief Free memory allocated for a given path.
  *
- * @param path a path returned by <path_find>"()"
+ * @param path a path returned by path_find()
  */
 void path_destroy(path *path);
 

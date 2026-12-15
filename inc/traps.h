@@ -82,7 +82,7 @@ monster *monster_trap_trigger(monster *m);
 /**
   * @brief Disarm a trap.
   *
-  * @params p The player.
+  * @param p The player.
   * @return The number of turns elapsed.
   */
 guint trap_disarm(struct player *p);

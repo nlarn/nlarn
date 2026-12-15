@@ -28,7 +28,7 @@
 cJSON* rand_serialize();
 void rand_deserialize(cJSON *r);
 
-/* The following function use a global state
+/* The following functions use a global state
  * which is automatically seeded on first usage. */
 
 guint32 rand_0n(guint32 n);
@@ -68,17 +68,17 @@ void shuffle(int array[], int length, int skip);
  *
  * @param c The scale parameter
  * @param mu The location parameter
- * @return a random number in
+ * @return A random number drawn from the Lévy distribution.
  */
 double levy_random(double c, double mu);
 
-/*
+/**
  * Pick a random integer processed by the Lévy probability density
  * function in a range between 0 and max.
  *
- * @param the upper limit
- * @param scale parameter
- * @param location parameter
+ * @param max The upper limit
+ * @param c The scale parameter
+ * @param mu The location parameter
  * @return random integer < max
  */
 int levy_element(int max, double c, double mu);

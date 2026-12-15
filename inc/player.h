@@ -225,7 +225,7 @@ bool player_cod_is_death(player_cod cod);
 
 player *player_new();
 
-/* an array with textual descriptions of the player stac configurations */
+/* an array with textual descriptions of the player stat configurations */
 extern const char *player_bonus_stat_desc[];
 /**
  * Let the player choose one of the character build presets.
@@ -237,14 +237,19 @@ extern const char *player_bonus_stat_desc[];
  */
 int player_select_bonus_stats(bool allow_none);
 /**
- * @brief Assigns player's stats to the given preset
+ * @brief Check if the given character denotes a known stats preset.
+ *
+ * @param preset the preset character to validate
+ * @return true for valid presets ('a'-'f'), false otherwise
+ */
+bool player_bonus_stats_valid(char preset);
+/**
+ * @brief Assigns player's stats to the given preset.
  *
  * @param p the player
  * @param preset the preset (between 'a' and 'f')
  * @return true for valid presets, false for invalid presets
  */
-/* check if the given character denotes a known stats preset */
-bool player_bonus_stats_valid(char preset);
 bool player_assign_bonus_stats(player *p, char preset);
 void player_destroy(player *p);
 
@@ -414,7 +419,7 @@ void player_item_unequip_wrapper(player *p, inventory **inv, item *it);
   *     No time is consumed in this case.
   */
 void player_item_unequip(player *p,
-                         inventory **inv __attribute__((unused)),
+                         inventory **inv,
                          item *it,
                          bool forced);
 
