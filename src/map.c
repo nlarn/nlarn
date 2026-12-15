@@ -269,7 +269,9 @@ map *map_deserialize(cJSON *mser)
                 SAVE_ENUM_VALUE(map_tile_t, LT_MAX, cJSON_GetStringValue(obj));
 
             obj = cJSON_GetObjectItem(tile, "timer");
-            if (obj != NULL) m->grid[y][x].timer = obj->valueint;
+            if (cJSON_IsNumber(obj) && obj->valuedouble >= 0
+                    && obj->valuedouble <= G_MAXUINT32)
+                m->grid[y][x].timer = (guint32)obj->valuedouble;
 
             obj = cJSON_GetObjectItem(tile, "sobject");
             if (obj != NULL) m->grid[y][x].sobject =
@@ -803,7 +805,7 @@ area *map_get_obstacles(map *m, position center, int radius, bool doors)
     return narea;
 }
 
-void map_set_tiletype(map *m, area *ar, map_tile_t type, guint8 duration)
+void map_set_tiletype(map *m, area *ar, map_tile_t type, guint32 duration)
 {
     position pos = pos_invalid;
     int x, y;
@@ -842,7 +844,14 @@ void map_set_tiletype(map *m, area *ar, map_tile_t type, guint8 duration)
                 tile->type = type;
                 /* if non-permanent, let the radius shrink with time */
                 if (duration != 0)
-                    tile->timer = max(1, duration - 5 * pos_distance(pos, center));
+                {
+                    guint32 decay = 5 * pos_distance(pos, center);
+                    tile->timer = duration > decay ? duration - decay : 1;
+                }
+                else
+                {
+                    tile->timer = 0;
+                }
             }
         }
     }

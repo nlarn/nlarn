@@ -983,7 +983,7 @@ static bool spell_type_flood(spell *s, struct player *p)
 {
     char buffer[81];
     int radius = 0;
-    int amount = 0;
+    guint64 amount = 0;
     map_tile_t type = LT_NONE;
 
     g_assert(s != NULL && p != NULL && (spell_type(s) == SC_FLOOD));
@@ -1004,19 +1004,19 @@ static bool spell_type_flood(spell *s, struct player *p)
     case SP_CKL:
         radius = 3;
         type = LT_CLOUD;
-        amount = (10 * s->knowledge) + p->level;
+        amount = (guint64)10 * s->knowledge + p->level;
         break;
 
     case SP_FLO:
         radius = 4;
         type = LT_WATER;
-        amount = (25 * s->knowledge) + p->level;
+        amount = (guint64)25 * s->knowledge + p->level;
         break;
 
     case SP_MFI:
         radius = 4;
         type = LT_FIRE;
-        amount = (20 * s->knowledge) + p->level;
+        amount = (guint64)20 * s->knowledge + p->level;
         break;
 
     default:
@@ -1036,7 +1036,7 @@ static bool spell_type_flood(spell *s, struct player *p)
         return false;
     }
 
-    map_set_tiletype(game_map(nlarn, Z(pos)), range, type, amount);
+    map_set_tiletype(game_map(nlarn, Z(pos)), range, type, MIN(amount, G_MAXUINT32));
     area_destroy(range);
 
     return true;

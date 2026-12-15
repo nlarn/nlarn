@@ -78,13 +78,13 @@ typedef struct map_tile
     guint64
         type:       8,
         base_type:  8, /* if tile is covered with e.g. fire the original type is stored here */
-        timer:      8, /* countdown to when the type will become base_type again */
         sobject:    8, /* something special located on this tile */
         trap:       8, /* trap located on this tile */
         spilltime:  8; /* countdown for the time the spilled liquid is visible */
     gpointer m_oid;    /* id of monster located on this tile */
     inventory *ilist;  /* items located on this tile */
     colour_t spill;    /* colour of the liquid spilled here */
+    guint32 timer;     /* turns until the tile reverts to its base type */
 } map_tile;
 
 typedef struct map_tile_data
@@ -200,7 +200,7 @@ bool map_trajectory(position source, position target,
  */
 area *map_get_obstacles(map *m, position center, int radius, bool doors);
 
-void map_set_tiletype(map *m, area *area, map_tile_t type, guint8 duration);
+void map_set_tiletype(map *m, area *area, map_tile_t type, guint32 duration);
 
 damage *map_tile_damage(map *m, position pos, bool flying);
 
@@ -294,7 +294,7 @@ static inline void map_basetype_set(map *m, const position pos, const map_tile_t
     m->grid[Y(pos)][X(pos)].base_type = type;
 }
 
-static inline guint8 map_timer_at(const map *m, const position pos)
+static inline guint32 map_timer_at(const map *m, const position pos)
 {
     g_assert(m != NULL && pos_valid(pos));
     return m->grid[Y(pos)][X(pos)].timer;
