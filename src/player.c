@@ -4475,53 +4475,40 @@ guint player_get_gold(player *p)
     return gold;
 }
 
+/* Return the amount still owed after using this inventory's gold stack. */
+static guint player_spend_gold_stack(inventory **inv, guint amount)
+{
+    if (!amount || !inv_length_filtered(*inv, item_filter_gold))
+        return amount;
+
+    item *gold = inv_get_filtered(*inv, 0, item_filter_gold);
+    if (amount < gold->count)
+    {
+        gold->count -= amount;
+        return 0;
+    }
+
+    if (inv_del_element(inv, gold))
+    {
+        amount -= gold->count;
+        item_destroy(gold);
+    }
+    return amount;
+}
+
 void player_remove_gold(player *p, guint amount)
 {
     g_assert(p != NULL);
 
-    /* gold stacks, thus there can only be one item in the inventory */
-    if (inv_length_filtered(p->inventory, item_filter_gold))
-    {
-        item *i = inv_get_filtered(p->inventory, 0, item_filter_gold);
+    amount = player_spend_gold_stack(&p->inventory, amount);
+    guint containers = inv_length_filtered(p->inventory, item_filter_container);
 
-        if (amount >= i->count)
-        {
-            amount -= i->count;
-            inv_del_element(&p->inventory, i);
-        }
-        else
-        {
-            i->count -= amount;
-            goto done;
-        }
+    for (guint idx = 0; amount && idx < containers; idx++)
+    {
+        item *container = inv_get_filtered(p->inventory, idx, item_filter_container);
+        amount = player_spend_gold_stack(&container->content, amount);
     }
 
-    for (guint idx = 0;
-         idx < inv_length_filtered(p->inventory, item_filter_container);
-         idx++)
-    {
-        item *i = inv_get_filtered(p->inventory, idx, item_filter_container);
-
-        if (inv_length_filtered(i->content, item_filter_gold))
-        {
-            i = inv_get_filtered(i->content, 0, item_filter_gold);
-
-            if (amount >= i->count)
-            {
-                amount -= i->count;
-                inv_del_element(&p->inventory, i);
-            }
-            else
-            {
-                i->count -= amount;
-                goto done;
-            }
-        }
-    }
-
-    /* yes, I _do_ _know_ that goto is evil */
-done:
-    /* force recalculation of inventory weight */
     player_inv_weight_recalc(p->inventory, NULL);
 }
 

@@ -169,9 +169,6 @@ int building_bank(player *p)
         switch (cmd)
         {
         case 'd': /* deposit */
-            if (inv_length_filtered(p->inventory, item_filter_gold) == 0)
-                break;
-
             amount = display_get_count(_("How many gold pieces do you wish to deposit?"),
                                        player_get_gold(p));
 
