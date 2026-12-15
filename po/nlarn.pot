@@ -3628,6 +3628,11 @@ msgstr ""
 msgid "%s %s you, but nothing happens."
 msgstr ""
 
+#: src/monsters.c:2351
+#, c-format
+msgid "%s beheads you with %s!"
+msgstr ""
+
 #: src/monsters.c:2361 src/monsters.c:2442
 #, c-format
 msgid "%s %s you."

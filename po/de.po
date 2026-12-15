@@ -3829,6 +3829,11 @@ msgstr "%s schlägt wild daneben."
 msgid "%s %s you, but nothing happens."
 msgstr "%s %s dich, doch nichts geschieht."
 
+#: src/monsters.c:2351
+#, c-format
+msgid "%s beheads you with %s!"
+msgstr "%s enthauptet dich mit %s!"
+
 #: src/monsters.c:2361 src/monsters.c:2442
 #, c-format
 msgid "%s %s you."

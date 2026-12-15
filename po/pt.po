@@ -3808,6 +3808,11 @@ msgstr "%s falha redondamente."
 msgid "%s %s you, but nothing happens."
 msgstr "%s %s-te, mas não acontece nada."
 
+#: src/monsters.c:2351
+#, c-format
+msgid "%s beheads you with %s!"
+msgstr "%s decapita-te com %s!"
+
 #: src/monsters.c:2361 src/monsters.c:2442
 #, c-format
 msgid "%s %s you."

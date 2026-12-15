@@ -3815,6 +3815,11 @@ msgstr "%s rate complètement."
 msgid "%s %s you, but nothing happens."
 msgstr "%s te %s, mais il ne se passe rien."
 
+#: src/monsters.c:2351
+#, c-format
+msgid "%s beheads you with %s!"
+msgstr "%s te décapite avec %s!"
+
 #: src/monsters.c:2361 src/monsters.c:2442
 #, c-format
 msgid "%s %s you."
