@@ -413,6 +413,7 @@ item *item_copy(item *original)
 
     nitem->effects = NULL;
     nitem->content = NULL;
+    nitem->notes = g_strdup(original->notes);
     nitem->oid = game_item_register(nlarn, nitem);
 
     if (original->effects != NULL)
@@ -672,24 +673,35 @@ int item_compare(item *a, item *b)
         return true;
     }
 
+    if (g_strcmp0(a->notes, b->notes) != 0)
+    {
+        return false;
+    }
+
     /* as count can be different for equal items, save count of b */
     int tmp_count = b->count;
     b->count = a->count;
 
-    /* store oids (never identical!) */
+    /* store oids and note pointers (never identical for distinct items) */
     gpointer oid_a = a->oid;
     gpointer oid_b = b->oid;
+    char *notes_a = a->notes;
+    char *notes_b = b->notes;
 
     a->oid = NULL;
     b->oid = NULL;
+    a->notes = NULL;
+    b->notes = NULL;
 
     int result = (memcmp(a, b, sizeof(item)) == 0);
 
     b->count = tmp_count;
 
-    /* restore oids */
+    /* restore oids and note pointers */
     a->oid = oid_a;
     b->oid = oid_b;
+    a->notes = notes_a;
+    b->notes = notes_b;
 
     return result;
 }

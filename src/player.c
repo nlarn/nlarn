@@ -4244,6 +4244,8 @@ void player_item_notes(player *p, inventory **inv __attribute__((unused)), item 
     g_free(it->notes);
     it->notes = temp;
 
+    player_item_remerge(p, it);
+
     g_free(caption);
 }
 
