@@ -1290,7 +1290,7 @@ bool main_menu()
             char *rendered_highscores = scores_to_string(hs, NULL);
 
             display_show_message(_("NLarn Hall of Fame"),
-                    highscores ? rendered_highscores : _(room_for_improvement), 12);
+                    rendered_highscores ? rendered_highscores : _(room_for_improvement), 12);
 
             if (hs)
             {
