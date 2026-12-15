@@ -1102,10 +1102,18 @@ void sobject_destroy_at(player *p, map *dmap, position pos)
 
     if (desc)
     {
-        log_add_entry(nlarn->log, _("You destroy %s."),
-                      noun_phrase(_(desc), ART_DEF, GC_ACC, false, false));
+        if (p)
+        {
+            log_add_entry(nlarn->log, _("You destroy %s."),
+                          noun_phrase(_(desc), ART_DEF, GC_ACC, false, false));
+            p->stats.vandalism++;
+        }
+        else if (fov_get(nlarn->p->fv, pos))
+        {
+            log_add_entry(nlarn->log, _("%s is destroyed."),
+                          noun_phrase(_(desc), ART_DEF, GC_NOM, false, true));
+        }
         map_sobject_set(dmap, pos, LS_NONE);
-        p->stats.vandalism++;
     }
 }
 
@@ -1141,7 +1149,7 @@ static void flood_affect_area(position pos, int radius, int type, int duration)
 }
 
 static bool sobject_blast_hit(position pos,
-                              const damage_originator *damo,
+                              const damage_originator *damo __attribute__((unused)),
                               gpointer data1,
                               gpointer data2 __attribute__((unused)))
 {
@@ -1152,8 +1160,8 @@ static bool sobject_blast_hit(position pos,
 
     if (mst == LS_STATUE)
     {
-        /* The blast hit a statue. */
-        sobject_destroy_at(damo->originator, cmap, pos);
+        /* The blast is divine, so nobody gets credit for vandalism. */
+        sobject_destroy_at(NULL, cmap, pos);
         return true;
     }
     else if (m != NULL)
