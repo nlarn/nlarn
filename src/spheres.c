@@ -305,6 +305,7 @@ static void sphere_hit_sphere(const game *g, sphere *s, sphere *other)
         }
     }
     damage_free(dam);
+    area_destroy(explosion);
 
     s->lifetime = 0;
     other->lifetime = 0;
