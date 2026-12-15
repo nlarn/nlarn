@@ -285,6 +285,7 @@ static void sphere_hit_sphere(const game *g, sphere *s, sphere *other)
 
     damage *dam = damage_new(DAM_PHYSICAL, ATT_BREATH, (int)rand_m_n(25,50), DAMO_SPHERE, s);
     monster *m;
+    bool player_hit = false;
 
     for (int y = 0; y < explosion->size_y; y++) {
         for (int x = 0; x < explosion->size_x; x++) {
@@ -298,15 +299,18 @@ static void sphere_hit_sphere(const game *g, sphere *s, sphere *other)
                     monster_damage_take(m, damage_copy(dam));
                 }
 
-                if (pos_identical(pos, nlarn->p->pos)) {
-                    player_damage_take(nlarn->p, damage_copy(dam), PD_SPHERE, 0);
-                }
+                if (pos_identical(pos, g->p->pos))
+                    player_hit = true;
             }
         }
     }
-    damage_free(dam);
     area_destroy(explosion);
-
     s->lifetime = 0;
     other->lifetime = 0;
+
+    /* Lethal player damage can end the game without returning here. */
+    if (player_hit)
+        player_damage_take(g->p, dam, PD_SPHERE, 0);
+    else
+        damage_free(dam);
 }
