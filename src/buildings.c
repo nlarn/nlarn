@@ -418,7 +418,7 @@ int building_home(player *p)
         }
     }
 
-    if (game_turn(nlarn) > TIMELIMIT)
+    if (game_turn(nlarn) >= TIMELIMIT)
     {
         /* too late, no potion */
         text = g_string_new(msg_died);
