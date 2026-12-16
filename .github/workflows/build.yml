@@ -130,7 +130,7 @@ jobs:
             nlarn-*.exe
 
   build-macos:
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     strategy:
       matrix:
         configuration:
