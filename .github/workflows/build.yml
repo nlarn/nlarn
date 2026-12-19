@@ -134,19 +134,14 @@ jobs:
     strategy:
       matrix:
         configuration:
-          # FIXME: building with ncurses is broken
-          #          - config=debug
-          #          - config=release
           - config=debug SDLPDCURSES=Y
           - config=release SDLPDCURSES=Y
-    env:
-      PKG_CONFIG_PATH: /opt/homebrew/opt/ncurses/lib/pkgconfig
     steps:
       - uses: actions/checkout@v7
       - name: Update brew cache
         run: brew update
       - name: Install dependencies
-        run: brew install create-dmg dylibbundler gettext glib ncurses pandoc pkg-config sdl2 sdl2_ttf
+        run: brew install create-dmg dylibbundler gettext glib pandoc pkg-config sdl2 sdl2_ttf
       - name: Build ${{ matrix.configuration }}
         run: make ${{ matrix.configuration }} dist
       - name: Release
