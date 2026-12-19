@@ -1,6 +1,6 @@
 # Changelog
 
-## Release 0.8.1 (unreleased)
+## Release 0.8.1 (2026-12-19)
 
 ### Changes
 
@@ -10,6 +10,7 @@
 * Allow creating arbitrary monsters in wizard mode (suggested by jv84)
 * Monsters can behead the player with the Vorpal blade, should they
   find it
+* Accept Unicode in text entry dialogs
 
 ### Fixes
 
@@ -33,6 +34,7 @@
 * Validate stat preset configuration from the config file
 * Fix the last map in the maze file not being used
 * Ensure polymorph cannot hang the game
+* Various stability fixes
 * Redraw the screen while resting (broken with 0.8.0)
 * Draw doors outside the player's field of view from memory instead of
   their live state
